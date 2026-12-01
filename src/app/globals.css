@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
+/* Re:wind 색상 팔레트 (지시서 4. 디자인 가이드) */
+@theme {
+  --color-paper: #f5f2ec;        /* 배경(종이) */
+  --color-grid: #e6e1d8;         /* 모눈 선 */
+  --color-sheet: #fbfaf7;        /* 카드·종이 면 */
+  --color-line: #d5cfc4;         /* 카드 테두리(모눈 선보다 진함) */
+  --color-ink: #2f2d2a;          /* 본문 글자 */
+  --color-ink-soft: #8a857c;     /* 보조 글자 */
+  --color-navy: #3e4a5c;         /* 포인트 컬러 1 */
+  --color-navy-dark: #323c4b;
+  --color-olive: #7d8466;        /* 포인트 컬러 2 */
+  --color-terracotta: #b9826f;   /* 아쉬움 표시 */
+
+  /* 포스트잇 */
+  --color-note-yellow: #ede0b5;
+  --color-note-sage: #cbd5c0;
+  --color-note-pink: #e8cfc9;
+  --color-note-blue: #c9d6df;
+  --color-note-lavender: #d6d0de;
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  --shadow-paper: 0 1px 2px rgba(47, 45, 42, 0.06);
+  --shadow-note: 0 2px 4px rgba(47, 45, 42, 0.1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --grid-size: 24px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* 옅은 모눈 배경 */
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 2px;
 }

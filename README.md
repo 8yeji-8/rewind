@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Re:wind
 
-## Getting Started
+AI와 함께 기록하고 취향을 찾는 취향 지도. 기록으로 아이디어 자산을 만드는 아카이빙 앱입니다.
 
-First, run the development server:
+> 지금은 **1단계(프로젝트 세팅과 디자인 틀)** 까지 만들어져 있어요.
+> 화면 틀과 공통 디자인 요소만 있고, 기록 저장이나 AI 기능은 아직 없어요.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 1. 처음 한 번만: 준비하기
+
+### 1-1. Node.js 설치
+1. https://nodejs.org 에 들어갑니다.
+2. **LTS** 라고 적힌 버튼을 눌러 내려받고, 안내에 따라 설치합니다. (버전 20 이상이면 됩니다.)
+3. 설치가 잘 됐는지 확인합니다.
+   - Mac: `터미널` 앱을 엽니다. / Windows: 시작 메뉴에서 `명령 프롬프트` 또는 `PowerShell`을 엽니다.
+   - 아래를 입력하고 Enter를 누릅니다.
+     ```
+     node -v
+     ```
+   - `v20.x.x` 이나 `v22.x.x` 처럼 숫자가 나오면 성공입니다.
+
+### 1-2. 프로젝트 폴더로 이동
+터미널에서 `cd` 다음에 한 칸 띄우고, 이 폴더(`rewind`)를 터미널 창에 끌어다 놓은 뒤 Enter를 누릅니다.
+```
+cd /내/컴퓨터의/rewind
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 1-3. 필요한 프로그램 설치
+```
+npm install
+```
+처음에는 1~2분 정도 걸립니다. 노란 글씨(warning)가 나와도 괜찮습니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 2. 실행하기
 
-## Learn More
+```
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+화면에 `Local: http://localhost:3000` 이 보이면, 웹 브라우저(크롬 권장)에서 아래 주소를 엽니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+http://localhost:3000
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- 끄고 싶을 때: 터미널에서 `Ctrl` + `C`
+- 다음부터는 **1-2 (폴더 이동) → 2 (npm run dev)** 만 하면 됩니다.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 3. AI 기능을 위한 API 키 설정 (5단계부터 필요)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1단계에서는 아직 필요 없습니다. AI 인터뷰를 만드는 5단계부터 씁니다.
+
+1. https://console.anthropic.com 에서 API 키를 만듭니다.
+2. 이 폴더 안에 있는 `.env.local.example` 파일을 복사해서 이름을 `.env.local` 로 바꿉니다.
+3. `.env.local` 을 메모장 등으로 열고, `ANTHROPIC_API_KEY=` 뒤에 키를 붙여 넣고 저장합니다.
+4. 실행 중이었다면 `Ctrl` + `C` 로 끄고 `npm run dev` 로 다시 켭니다.
+
+> API 키는 비밀번호와 같습니다. 다른 사람에게 보내거나 GitHub에 올리지 마세요.
+> (`.env.local` 파일은 GitHub에 올라가지 않도록 이미 막혀 있습니다.)
+
+---
+
+## 4. 1단계에서 확인할 것
+
+| 주소 | 화면 |
+|---|---|
+| http://localhost:3000 | 홈 |
+| http://localhost:3000/archive | 아카이브 |
+| http://localhost:3000/taste-map | 취향 지도 |
+| http://localhost:3000/settings | 설정 |
+| http://localhost:3000/design | **디자인 요소 미리보기** (확인용 화면) |
+
+- 왼쪽 사이드바에서 홈 / 아카이브 / 취향 지도 / 설정을 눌러 이동해 보세요. 선택된 메뉴는 수첩 인덱스 탭처럼 튀어나와 보여요.
+- 배경에 옅은 모눈 무늬가 보이는지 확인해 주세요.
+- `/design` 화면에서 버튼, 칩, 포인트 기록 방향 선택, 인덱스 탭, 포스트잇, 마스킹 테이프, 자동 생성 표지를 한 번에 볼 수 있어요.
+  - "좋았던 점 / 아쉬웠던 점 / 둘 다"를 바꿔 보면 해당 포인트 영역만 보여요.
+  - 칩은 한 번 누르면 선택, 다시 누르면 해제돼요.
+
+---
+
+## 5. 폴더 구조 (참고)
+
+```
+src/
+  app/                  화면(페이지)
+    page.tsx            홈
+    archive/            아카이브
+    taste-map/          취향 지도
+    settings/           설정
+    design/             디자인 요소 미리보기 (확인용)
+    globals.css         색상, 글꼴, 모눈 배경
+  components/
+    layout/Sidebar.tsx  왼쪽 사이드바
+    ui/                 공통 컴포넌트 (버튼, 칩, 카드, 탭, 포스트잇, 테이프, 표지 등)
+  lib/constants.ts      콘텐츠 종류, 포인트, 색상 목록
+```
+
+## 6. 사용한 기술
+
+- Next.js (App Router) + TypeScript
+- Tailwind CSS
+- 글꼴: Pretendard (설치 파일에 포함되어 있어 인터넷 없이도 보입니다)
+- 아이콘: lucide-react
