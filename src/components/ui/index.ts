@@ -7,3 +7,4 @@ export * from "./MaskingTape";
 export * from "./PostIt";
 export * from "./AutoCover";
 export * from "./PageHeader";
+export * from "./Dialog";

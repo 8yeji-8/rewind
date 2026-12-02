@@ -43,6 +43,8 @@ export interface RewindRecord {
   quotes: Quote[];
   photoIds: string[];
   folderIds: string[];
+  /** 설정의 "샘플 기록 불러오기"로 만든 기록 (샘플 지우기 때 이것만 지웁니다) */
+  isSample?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -74,7 +76,10 @@ export interface AnalysisCard {
 export interface Folder {
   id: string;
   name: string;
+  /** 폴더용으로 따로 올린 표지 이미지 */
   coverImageId?: string;
+  /** 폴더 안 기록 중 하나의 표지를 폴더 표지로 쓸 때 그 기록 id */
+  coverRecordId?: string;
   createdAt: string;
 }
 

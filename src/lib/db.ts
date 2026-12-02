@@ -79,3 +79,51 @@ export async function saveImage(blob: Blob) {
 export async function deleteImage(id?: string) {
   if (id) await db.images.delete(id);
 }
+
+/** 기록 삭제: 기록에 딸린 이미지, 인터뷰, 분석 카드도 함께 지웁니다. 폴더에서도 자동으로 빠집니다 */
+export async function deleteRecord(id: string) {
+  await db.transaction("rw", [db.records, db.images, db.interviewTurns, db.cards, db.folders], async () => {
+    const r = await db.records.get(id);
+    if (!r) return;
+    const imageIds = [r.coverImageId, ...r.photoIds].filter(Boolean) as string[];
+    await db.images.bulkDelete(imageIds);
+    await db.interviewTurns.where("recordId").equals(id).delete();
+    await db.cards.delete(id);
+    // 이 기록 표지를 폴더 표지로 쓰고 있었다면 비웁니다
+    if (r.coverImageId) {
+      await db.folders.filter((f) => f.coverImageId === r.coverImageId).modify({ coverImageId: undefined });
+    }
+    await db.records.delete(id);
+  });
+}
+
+export async function createFolder(name: string) {
+  const folder = { id: newId(), name: name.trim() || "새 폴더", createdAt: new Date().toISOString() };
+  await db.folders.add(folder);
+  return folder;
+}
+
+/** 폴더 삭제: 폴더만 지우고 기록은 그대로 둡니다 */
+export async function deleteFolder(folderId: string) {
+  await db.transaction("rw", [db.records, db.folders, db.images], async () => {
+    const folder = await db.folders.get(folderId);
+    await db.records.where("folderIds").equals(folderId).modify((r) => {
+      r.folderIds = r.folderIds.filter((f) => f !== folderId);
+    });
+    // 폴더용으로 따로 올린 표지만 지웁니다 (기록 표지를 고른 경우는 남김)
+    if (folder?.coverImageId) {
+      const usedByRecord = await db.records.filter((r) => r.coverImageId === folder.coverImageId).count();
+      if (!usedByRecord) await db.images.delete(folder.coverImageId);
+    }
+    await db.folders.delete(folderId);
+  });
+}
+
+/** 기록을 폴더에 넣거나 뺍니다 (한 기록은 여러 폴더에 들어갈 수 있어요) */
+export async function setRecordInFolder(recordId: string, folderId: string, inFolder: boolean) {
+  await db.records.update(recordId, (r) => {
+    const has = r.folderIds.includes(folderId);
+    if (inFolder && !has) r.folderIds = [...r.folderIds, folderId];
+    if (!inFolder && has) r.folderIds = r.folderIds.filter((f) => f !== folderId);
+  });
+}
