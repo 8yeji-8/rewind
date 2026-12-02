@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Archive, House, Plus, Settings, StickyNote } from "lucide-react";
@@ -14,8 +15,15 @@ const NAV: { href: string; label: string; icon: typeof House; color: NoteColor }
 ];
 
 /** 왼쪽 세로 사이드바. 수첩 옆면에 붙은 인덱스 탭 모양 */
+const MODES = [
+  { label: "1분 기록", desc: "한 화면에서 가볍게 끝내요", href: "/record/quick" },
+  { label: "심층 기록", desc: "AI 인터뷰로 깊게 (5단계에서 열려요)", href: null },
+  { label: "자유 기록", desc: "빈 페이지에 자유롭게 써요", href: "/record/free" },
+];
+
 export function Sidebar() {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-line bg-sheet/90 backdrop-blur-[1px]">
@@ -26,12 +34,39 @@ export function Sidebar() {
         </Link>
       </div>
 
-      <div className="px-6">
-        {/* 지금은 1분 기록으로 연결합니다. 모드 선택은 홈 화면(8단계)에서 합니다. */}
-        <Link href="/record/quick" className={buttonClass("primary", "lg", "w-full")}>
+      <div className="relative px-6">
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-expanded={menuOpen}
+          aria-haspopup="menu"
+          className={buttonClass("primary", "lg", "w-full")}
+        >
           <Plus size={18} strokeWidth={2} aria-hidden />
           기록하기
-        </Link>
+        </button>
+        {menuOpen && (
+          <>
+            <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} aria-hidden />
+            <ul role="menu" className="absolute left-6 right-6 top-full z-40 mt-2 overflow-hidden rounded-[5px] border border-line bg-sheet shadow-[0_6px_20px_rgba(47,45,42,0.14)]">
+              {MODES.map((m) => (
+                <li key={m.label} role="none">
+                  {m.href ? (
+                    <Link role="menuitem" href={m.href} onClick={() => setMenuOpen(false)} className="block px-4 py-3 hover:bg-paper">
+                      <span className="block text-[15px] font-semibold">{m.label}</span>
+                      <span className="block text-xs text-ink-soft">{m.desc}</span>
+                    </Link>
+                  ) : (
+                    <span role="menuitem" aria-disabled className="block cursor-not-allowed px-4 py-3 opacity-50">
+                      <span className="block text-[15px] font-semibold">{m.label}</span>
+                      <span className="block text-xs text-ink-soft">{m.desc}</span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
 
       <nav aria-label="주 메뉴" className="mt-8 flex flex-col gap-2 pl-6">

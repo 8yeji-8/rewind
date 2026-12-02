@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, Save } from "lucide-react";
+import { ChevronDown, HelpCircle, Save } from "lucide-react";
 import { Button, Card, DirectionSelector, PageHeader } from "@/components/ui";
 import { ChipSelect } from "@/components/record/ChipSelect";
 import { ContentInfoSection } from "@/components/record/ContentInfoSection";
@@ -10,6 +10,9 @@ import { Field, inputClass } from "@/components/record/Field";
 import { PointPicker } from "@/components/record/PointPicker";
 import { QuoteEditor } from "@/components/record/QuoteEditor";
 import { RatingInput } from "@/components/record/RatingInput";
+import { RecommendedDirections } from "@/components/record/RecommendedDirections";
+import { SentenceStarters } from "@/components/record/SentenceStarters";
+import { firstBlank, type DirectionCard } from "@/lib/helpers";
 import { EMOTIONS, type PointDirection } from "@/lib/constants";
 import { useRecordEditor } from "@/lib/useRecordEditor";
 import type { RewindRecord } from "@/lib/types";
@@ -26,6 +29,10 @@ function QuickRecordEditor() {
   const [dropSuggest, setDropSuggest] = useState<"hidden" | "show" | "done">("hidden");
   const [quotesOpen, setQuotesOpen] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
+  const [helperOpen, setHelperOpen] = useState(false);
+  const [feelingOnly, setFeelingOnly] = useState(false);
+  const oneLinerRef = useRef<HTMLInputElement>(null);
+  const emotionRef = useRef<HTMLDivElement>(null);
 
   if (notFound) {
     return <Card>기록을 찾지 못했어요. 이미 지워졌을 수 있어요.</Card>;
@@ -41,6 +48,35 @@ function QuickRecordEditor() {
     patch(p);
   };
   const onError = (m: string) => setSaveError(m === "quota" ? QUOTA_MESSAGE : m);
+
+  // 추천 기록 방향 카드를 고르면 연결된 포인트를 자동 선택
+  const pickDirection = (card: DirectionCard) => {
+    const type = direction === "disliked" ? "disliked" : "liked";
+    if (!record.points.some((p) => p.type === type && p.point === card.point)) {
+      update({ points: [...record.points, { point: card.point, type, confirmed: true }] });
+    }
+    setHelperOpen(false);
+  };
+
+  // 문장 시작 도우미: 한 줄 평에 채우고 빈칸을 바로 고칠 수 있게 선택
+  const pickStarter = (text: string) => {
+    const prev = record.oneLiner?.trim();
+    const next = prev ? `${prev} ${text}` : text;
+    update({ oneLiner: next });
+    setTimeout(() => {
+      const el = oneLinerRef.current;
+      if (!el) return;
+      el.focus();
+      const blank = firstBlank(next.slice(next.length - text.length));
+      if (blank) el.setSelectionRange(next.length - text.length + blank[0], next.length - text.length + blank[1]);
+    }, 0);
+  };
+
+  const startFeelingOnly = () => {
+    setHelperOpen(false);
+    setFeelingOnly(true);
+    setTimeout(() => emotionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+  };
 
   const onSave = async () => {
     setSaving(true);
@@ -85,18 +121,49 @@ function QuickRecordEditor() {
             <Field label="별점" optional>
               <RatingInput value={record.rating} onChange={(rating) => update({ rating })} />
             </Field>
-            <Field label="감정" optional hint="여러 개 골라도 돼요">
-              <ChipSelect options={EMOTIONS} selected={record.emotions} onChange={(emotions) => update({ emotions })} customKind="emotion" />
-            </Field>
+            <div ref={emotionRef}>
+              <Field label="감정" optional hint="여러 개 골라도 돼요">
+                <ChipSelect options={EMOTIONS} selected={record.emotions} onChange={(emotions) => update({ emotions })} customKind="emotion" />
+              </Field>
+            </div>
+            {feelingOnly && (
+              <div className="flex items-center gap-3 rounded-[4px] bg-note-yellow/50 px-4 py-3 text-sm">
+                <span className="mr-auto">느낌만 남기기: 감정만 고르고 아래 저장하기를 눌러 주세요.</span>
+                <button type="button" onClick={() => setFeelingOnly(false)} className="text-ink-soft underline underline-offset-4 hover:text-ink">
+                  포인트도 고를래요
+                </button>
+              </div>
+            )}
           </div>
         </Card>
 
-        <Card title="포인트">
+        {!feelingOnly && (
+        <>
+        <Card
+          title="포인트"
+          action={
+            !helperOpen && (
+              <Button variant="ghost" size="sm" icon={<HelpCircle size={15} aria-hidden />} onClick={() => setHelperOpen(true)}>
+                잘 모르겠어요
+              </Button>
+            )
+          }
+        >
+          {helperOpen && (
+            <div className="mb-6">
+              <RecommendedDirections contentType={record.contentType} onPick={pickDirection} onFeelingOnly={startFeelingOnly} onClose={() => setHelperOpen(false)} />
+            </div>
+          )}
           <PointPicker direction={direction} contentType={record.contentType} points={record.points} onChange={(points) => update({ points })} />
+          <SentenceStarters
+            points={record.points.filter((p) => direction === "both" || p.type === direction)}
+            onPick={pickStarter}
+          />
         </Card>
 
         <Card title="한 줄 평" action={<span className="text-xs text-ink-soft">선택</span>}>
           <input
+            ref={oneLinerRef}
             value={record.oneLiner ?? ""}
             onChange={(e) => update({ oneLiner: e.target.value || undefined })}
             placeholder="지금 떠오르는 한 문장을 적어 주세요"
@@ -123,6 +190,8 @@ function QuickRecordEditor() {
             </div>
           )}
         </section>
+        </>
+        )}
       </div>
 
       {/* 아래 고정 저장 막대 */}

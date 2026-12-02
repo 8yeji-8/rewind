@@ -11,20 +11,28 @@ type Props = {
   record: RewindRecord;
   patch: (p: Partial<RewindRecord>) => void;
   onError: (message: string) => void;
+  /** 자유 기록처럼 제목 칸이 따로 있으면 숨김 */
+  hideTitle?: boolean;
+  /** 자유 기록처럼 사진을 본문 블록에서 받으면 숨김 */
+  hidePhotos?: boolean;
+  /** 링크 칸으로 바로 이동할 때 쓰는 id */
+  linkInputId?: string;
 };
 
 /** 모든 기록 모드에서 같이 쓰는 콘텐츠 정보 입력 영역 (지시서 6.1) */
-export function ContentInfoSection({ record, patch, onError }: Props) {
+export function ContentInfoSection({ record, patch, onError, hideTitle, hidePhotos, linkInputId }: Props) {
   return (
     <div className="flex flex-col gap-7">
-      <Field label="콘텐츠 이름" hint="이것만 적어도 저장할 수 있어요">
-        <input
-          value={record.title}
-          onChange={(e) => patch({ title: e.target.value })}
-          placeholder="책, 영화, 노래, 전시 등 무엇이든 좋아요"
-          className={`${inputClass} h-12 text-lg font-semibold`}
-        />
-      </Field>
+      {!hideTitle && (
+        <Field label="콘텐츠 이름" hint="이것만 적어도 저장할 수 있어요">
+          <input
+            value={record.title}
+            onChange={(e) => patch({ title: e.target.value })}
+            placeholder="책, 영화, 노래, 전시 등 무엇이든 좋아요"
+            className={`${inputClass} h-12 text-lg font-semibold`}
+          />
+        </Field>
+      )}
 
       <Field label="콘텐츠 종류" optional hint="고르지 않으면 '기타'로 저장돼요">
         <ChipSelect
@@ -76,12 +84,14 @@ export function ContentInfoSection({ record, patch, onError }: Props) {
       </Field>
 
       <Field label="표지 이미지" optional>
-        <CoverInput record={record} patch={patch} onError={onError} />
+        <CoverInput record={record} patch={patch} onError={onError} linkInputId={linkInputId} />
       </Field>
 
-      <Field label="첨부 사진" optional hint="책 문장, 전시 사진, 티켓 등 여러 장 넣을 수 있어요">
-        <PhotosInput ids={record.photoIds} onChange={(photoIds) => patch({ photoIds })} onError={onError} />
-      </Field>
+      {!hidePhotos && (
+        <Field label="첨부 사진" optional hint="책 문장, 전시 사진, 티켓 등 여러 장 넣을 수 있어요">
+          <PhotosInput ids={record.photoIds} onChange={(photoIds) => patch({ photoIds })} onError={onError} />
+        </Field>
+      )}
     </div>
   );
 }

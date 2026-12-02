@@ -8,7 +8,7 @@ import { ArrowLeft, Check, FolderPlus, MessageCircle, Pencil, Star, Trash2 } fro
 import { Button, ButtonLink, Card, Chip, Dialog, MaskingTape } from "@/components/ui";
 import { RecordCover } from "@/components/archive/RecordCover";
 import { inputClass } from "@/components/record/Field";
-import { MODE_LABELS } from "@/lib/archive";
+import { MODE_LABELS, editHref } from "@/lib/archive";
 import { createFolder, db, deleteRecord, setRecordInFolder } from "@/lib/db";
 import { WATCH_STATUSES, noteColorOfPoint } from "@/lib/constants";
 import { useImageUrl } from "@/lib/useImageUrl";
@@ -111,7 +111,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
   const watch = WATCH_STATUSES.find((s) => s.value === record.watchStatus)?.label;
   const quotes = record.quotes.filter((q) => q.text.trim());
   const myFolders = (folders ?? []).filter((f) => record.folderIds.includes(f.id));
-  const editable = record.mode === "quick";
+  const edit = editHref(record);
 
   return (
     <>
@@ -152,12 +152,12 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
             </div>
             {/* 상단 메뉴 */}
             <div className="flex shrink-0 gap-1">
-              {editable ? (
-                <ButtonLink href={`/record/quick?id=${record.id}`} variant="ghost" size="sm" icon={<Pencil size={15} aria-hidden />}>
+              {edit ? (
+                <ButtonLink href={edit} variant="ghost" size="sm" icon={<Pencil size={15} aria-hidden />}>
                   {record.status === "draft" ? "이어서 쓰기" : "수정"}
                 </ButtonLink>
               ) : (
-                <Button variant="ghost" size="sm" disabled title="자유·심층 기록 수정 화면은 4·5단계에서 만들어져요" icon={<Pencil size={15} aria-hidden />}>
+                <Button variant="ghost" size="sm" disabled title="심층 기록 수정 화면은 5단계에서 만들어져요" icon={<Pencil size={15} aria-hidden />}>
                   수정
                 </Button>
               )}

@@ -14,10 +14,11 @@ type Props = {
   record: RewindRecord;
   patch: (p: Partial<RewindRecord>) => void;
   onError: (message: string) => void;
+  linkInputId?: string;
 };
 
 /** 표지 이미지: 업로드, 끌어다 놓기, 링크 붙여넣기. 없으면 자동 생성 표지 */
-export function CoverInput({ record, patch, onError }: Props) {
+export function CoverInput({ record, patch, onError, linkInputId }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const url = useImageUrl(record.coverImageId);
   const [dragging, setDragging] = useState(false);
@@ -122,6 +123,7 @@ export function CoverInput({ record, patch, onError }: Props) {
           <div className="relative flex-1">
             <Link2 size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" aria-hidden />
             <input
+              id={linkInputId}
               value={link}
               onChange={(e) => setLink(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && loadLink()}
