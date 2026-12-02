@@ -54,7 +54,7 @@ http://localhost:3000
 1단계에서는 아직 필요 없습니다. AI 인터뷰를 만드는 5단계부터 씁니다.
 
 1. https://console.anthropic.com 에서 API 키를 만듭니다.
-2. 이 폴더 안에 있는 `.env.local.example` 파일을 복사해서 이름을 `.env.local` 로 바꿉니다.
+2. 이 폴더 안에 있는 `env.local.example` 파일을 복사해서 이름을 `.env.local` 로 바꿉니다.
 3. `.env.local` 을 메모장 등으로 열고, `ANTHROPIC_API_KEY=` 뒤에 키를 붙여 넣고 저장합니다.
 4. 실행 중이었다면 `Ctrl` + `C` 로 끄고 `npm run dev` 로 다시 켭니다.
 
