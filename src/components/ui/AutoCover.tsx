@@ -2,7 +2,7 @@ import { CONTENT_TYPE_COLORS, NOTE_COLORS, type ContentType } from "@/lib/consta
 
 type Props = {
   title: string;
-  contentType?: ContentType;
+  contentType?: string;
   /** 제작자 (있으면 아래에 작게) */
   creator?: string;
   className?: string;
@@ -14,7 +14,7 @@ type Props = {
  * 크기는 감싸는 요소의 가로 길이를 따르고, 비율은 3:4입니다.
  */
 export function AutoCover({ title, contentType = "기타", creator, className = "" }: Props) {
-  const bg = NOTE_COLORS[CONTENT_TYPE_COLORS[contentType] ?? "blue"];
+  const bg = NOTE_COLORS[CONTENT_TYPE_COLORS[contentType as ContentType] ?? "blue"];
   return (
     <div
       className={`relative flex aspect-[3/4] w-full flex-col overflow-hidden rounded-[4px] border border-ink/10 p-[9%] text-ink shadow-paper [container-type:inline-size] ${className}`}

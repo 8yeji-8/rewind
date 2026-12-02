@@ -1,0 +1,102 @@
+// Re:wind 데이터 구조 (지시서 8장)
+import type { PointDirection } from "./constants";
+
+export type WatchStatus = "wish" | "watching" | "done" | "dropped";
+export type QuoteKind = "문장" | "가사" | "대사" | "기타";
+
+export interface RecordPoint {
+  point: string;
+  type: "liked" | "disliked";
+  reasons?: string[];
+  confirmed: boolean;
+}
+
+export interface Quote {
+  id: string;
+  text: string;
+  kind: QuoteKind;
+  location?: string;
+  note?: string;
+}
+
+/** 기록 하나. (JS 기본 Record 타입과 이름이 겹치지 않게 RewindRecord로 씁니다) */
+export interface RewindRecord {
+  id: string;
+  mode: "quick" | "deep" | "free";
+  pointDirection?: PointDirection;
+  status: "draft" | "done";
+  title: string;
+  contentType?: string; // ContentType 또는 직접 입력한 종류
+  creator?: string;
+  experiencedAt: string; // YYYY-MM-DD
+  watchStatus: WatchStatus;
+  droppedAt?: string;
+  coverImageId?: string;
+  sourceUrl?: string;
+  rating?: number; // 0.5~5
+  emotions: string[];
+  points: RecordPoint[];
+  oneLiner?: string;
+  firstImpression?: string;
+  freeText?: string;
+  noAnalysis?: boolean;
+  quotes: Quote[];
+  photoIds: string[];
+  folderIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InterviewTurn {
+  id: string;
+  recordId: string;
+  order: number;
+  point?: string;
+  questionType: "main" | "follow_up" | "counter" | "improvement";
+  format: "choice" | "scale" | "element_pick" | "open";
+  question: string;
+  options?: string[];
+  starters?: string[];
+  replacedFromTurnId?: string;
+  answerText?: string;
+  answerChoices?: string[];
+  answerScale?: number;
+  status: "pending" | "answered" | "skipped" | "unsure";
+}
+
+export interface AnalysisCard {
+  recordId: string;
+  fields: { key: string; value: string; source: string[]; isInferred: boolean; userEdited: boolean }[];
+  thoughtSeed?: { question: string; answer?: string; answeredAt?: string };
+  generatedAt: string;
+}
+
+export interface Folder {
+  id: string;
+  name: string;
+  coverImageId?: string;
+  createdAt: string;
+}
+
+export interface ImageBlob {
+  id: string;
+  blob: Blob;
+  createdAt: string;
+}
+
+export type CustomChipKind = "contentType" | "point" | "emotion" | "reason";
+
+export interface CustomChip {
+  /** kind:label 형태의 고유 값 */
+  key: string;
+  kind: CustomChipKind;
+  label: string;
+  createdAt: string;
+}
+
+export interface TasteSentenceCache {
+  id: "current";
+  sentences: { text: string; evidenceRecordIds: string[] }[];
+  generatedAt: string;
+  recordCount: number;
+}

@@ -27,8 +27,8 @@ export function Sidebar() {
       </div>
 
       <div className="px-6">
-        {/* 1단계에서는 홈으로 연결합니다. 기록 화면은 2단계에서 만듭니다. */}
-        <Link href="/" className={buttonClass("primary", "lg", "w-full")}>
+        {/* 지금은 1분 기록으로 연결합니다. 모드 선택은 홈 화면(8단계)에서 합니다. */}
+        <Link href="/record/quick" className={buttonClass("primary", "lg", "w-full")}>
           <Plus size={18} strokeWidth={2} aria-hidden />
           기록하기
         </Link>

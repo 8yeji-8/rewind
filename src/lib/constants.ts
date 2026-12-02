@@ -64,3 +64,74 @@ export const POINT_DIRECTIONS: { value: PointDirection; label: string }[] = [
   { value: "disliked", label: "아쉬웠던 점" },
   { value: "both", label: "둘 다" },
 ];
+
+/** 포인트 전체 목록 (기타 제외) */
+export const ALL_POINTS = POINT_GROUPS.filter((g) => g.group !== "기타").flatMap((g) => g.points);
+
+/** 콘텐츠별로 먼저 보여 줄 포인트 */
+const FIRST_POINTS: Partial<Record<ContentType, string[]>> = {
+  책: ["문장", "캐릭터", "서사"],
+  웹소설: ["문장", "캐릭터", "서사"],
+  영화: ["캐릭터", "서사", "연출", "대사"],
+  드라마: ["캐릭터", "서사", "연출", "대사"],
+  웹툰: ["캐릭터", "서사", "연출", "대사"],
+  "예능·프로그램": ["캐릭터", "서사", "연출", "대사"],
+  음악: ["가사", "사운드", "콘셉트", "비주얼"],
+  앨범: ["가사", "사운드", "콘셉트", "비주얼"],
+  공연: ["연출", "비주얼", "콘셉트"],
+  전시: ["연출", "비주얼", "콘셉트"],
+  게임: ["스토리", "비주얼", "사운드", "캐릭터"],
+  "유튜브·숏폼": ["밈", "타이밍", "콘셉트"],
+  "SNS·밈": ["밈", "타이밍", "콘셉트"],
+  광고: ["콘셉트", "마케팅", "비주얼", "타이밍"],
+  마케팅: ["콘셉트", "마케팅", "비주얼", "타이밍"],
+  팝업스토어: ["콘셉트", "마케팅", "비주얼", "타이밍"],
+  디자인: ["콘셉트", "마케팅", "비주얼", "타이밍"],
+};
+
+/** 콘텐츠 종류에 맞춰 정렬한 포인트 목록: 먼저 보여 줄 것 → 나머지 */
+export function orderedPoints(type?: string): string[] {
+  const first = (type && FIRST_POINTS[type as ContentType]) || [];
+  return [...first, ...ALL_POINTS.filter((p) => !first.includes(p))];
+}
+
+export const EMOTIONS = ["설렘", "먹먹함", "통쾌함", "여운", "불편함", "위로", "공허함", "영감", "웃김", "긴장", "그리움", "지루함"];
+
+/** 아쉬운 포인트별 이유 칩 */
+const REASONS_BY_POINT: Record<string, string[]> = {
+  서사: ["늘어짐", "개연성 부족", "뻔한 결말", "급전개"],
+  스토리: ["늘어짐", "개연성 부족", "뻔한 결말", "급전개"],
+  캐릭터: ["공감 안 됨", "캐릭터 붕괴", "매력 부족"],
+  연출: ["과함", "밋밋함", "기대와 다름"],
+  비주얼: ["과함", "밋밋함", "기대와 다름"],
+  사운드: ["귀에 안 남음", "와닿지 않음"],
+  가사: ["귀에 안 남음", "와닿지 않음"],
+  콘셉트: ["콘셉트 불분명", "홍보가 과함", "기대보다 아쉬움"],
+  마케팅: ["콘셉트 불분명", "홍보가 과함", "기대보다 아쉬움"],
+};
+const COMMON_REASONS = ["분량·길이", "취향 아닌 장르", "타이밍이 안 맞음"];
+
+export function reasonsOfPoint(point: string): string[] {
+  return [...(REASONS_BY_POINT[point] ?? []), ...COMMON_REASONS];
+}
+
+export const WATCH_STATUSES = [
+  { value: "wish", label: "보고 싶음" },
+  { value: "watching", label: "보는 중" },
+  { value: "done", label: "완료" },
+  { value: "dropped", label: "하차" },
+] as const;
+
+export const QUOTE_KINDS = ["문장", "가사", "대사", "기타"] as const;
+
+/** 링크 주소로 콘텐츠 종류 추정 */
+export function guessContentType(url: string): ContentType | undefined {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    if (/(open\.spotify\.com|music\.apple\.com|melon\.com|music\.youtube\.com)$/.test(host)) return "음악";
+    if (/(youtube\.com|youtu\.be|tiktok\.com)$/.test(host)) return "유튜브·숏폼";
+    if (/(instagram\.com|twitter\.com|x\.com|threads\.net)$/.test(host)) return "SNS·밈";
+    if (/(webtoons?\.naver\.com|comic\.naver\.com|webtoon\.kakao\.com)$/.test(host)) return "웹툰";
+  } catch {}
+  return undefined;
+}
