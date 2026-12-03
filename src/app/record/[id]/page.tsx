@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -13,6 +13,11 @@ import { createFolder, db, deleteRecord, saveRecord, setRecordInFolder } from "@
 import { answerToText, planSlots } from "@/lib/interview";
 import { WATCH_STATUSES, noteColorOfPoint } from "@/lib/constants";
 import { useImageUrl } from "@/lib/useImageUrl";
+import { useAnalysis } from "@/lib/useAnalysis";
+import { fetchAiStatus } from "@/lib/interviewClient";
+import { AnalysisCardView } from "@/components/card/AnalysisCardView";
+import { FreeSuggestions } from "@/components/card/FreeSuggestions";
+import { RefreshCw } from "lucide-react";
 import type { InterviewTurn, RewindRecord } from "@/lib/types";
 
 function Photo({ id }: { id: string }) {
@@ -101,13 +106,40 @@ function FolderDialog({ record, onClose }: { record: RewindRecord; onClose: () =
   );
 }
 
-/** 기록 상세 화면 (분석 카드는 6단계에서 추가) */
+const NO_TURNS: InterviewTurn[] = [];
+
+/** 원문을 그대로 보여 주고, 고른 구절만 형광펜 표시 (원문은 바뀌지 않음) */
+function HighlightText({ text, mark }: { text: string; mark: string | null }) {
+  const at = mark ? text.indexOf(mark) : -1;
+  if (at < 0 || !mark) return <p className="whitespace-pre-wrap leading-relaxed">{text}</p>;
+  return (
+    <p className="whitespace-pre-wrap leading-relaxed">
+      {text.slice(0, at)}
+      <mark className="rounded-[2px] bg-note-yellow px-0.5 text-ink">{text.slice(at, at + mark.length)}</mark>
+      {text.slice(at + mark.length)}
+    </p>
+  );
+}
+
+/** 기록 상세 화면. 분석 카드가 핵심 */
 export default function RecordPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const record = useLiveQuery(() => db.records.get(id), [id], null);
   const folders = useLiveQuery(() => db.folders.toArray(), []);
-  const turns = useLiveQuery(() => db.interviewTurns.where("recordId").equals(id).sortBy("order"), [id]) ?? [];
+  const turnsRaw = useLiveQuery(() => db.interviewTurns.where("recordId").equals(id).sortBy("order"), [id]);
+  const turns = turnsRaw ?? NO_TURNS;
+  const { card, cardState, freeState, keyProblem, generateCard, analyzeFree } = useAnalysis(record, turnsRaw);
+  const [aiReady, setAiReady] = useState(false);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  useEffect(() => {
+    fetchAiStatus().then(setAiReady);
+  }, []);
+  // 근거를 누르면 원문에서 그 부분을 하이라이트하고 그곳으로 이동
+  const showInText = (excerpt: string) => {
+    setHighlight(excerpt);
+    setTimeout(() => document.getElementById("free-text")?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+  };
   const [dialog, setDialog] = useState<"folder" | "delete" | null>(null);
 
   if (record === null) return <p className="text-ink-soft">불러오는 중이에요…</p>;
@@ -184,6 +216,11 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               <ButtonLink href={edit} variant="ghost" size="sm" icon={<Pencil size={15} aria-hidden />}>
                 {record.status === "draft" ? "이어서 쓰기" : "수정"}
               </ButtonLink>
+              {card && record.status === "done" && canAskMore && (
+                <Button variant="ghost" size="sm" onClick={startInterview} icon={<MessageCircle size={15} aria-hidden />}>
+                  AI 질문 이어서 받기
+                </Button>
+              )}
               <Button variant="ghost" size="sm" onClick={() => setDialog("folder")} icon={<FolderPlus size={15} aria-hidden />}>
                 폴더에 넣기
               </Button>
@@ -193,11 +230,33 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
             </div>
           </div>
 
+          {keyProblem && (
+            <p className="mb-4 rounded-[4px] border border-line bg-note-yellow/50 px-4 py-3 text-sm">API 키가 올바르지 않아요. 키를 다시 확인해 주세요.</p>
+          )}
+          {record.mode === "free" && record.status === "done" && !record.noAnalysis && record.freeText?.trim() && (
+            <div className="mb-6">
+              <FreeSuggestions record={record} working={freeState === "working"} failed={freeState === "error"} onRetry={() => analyzeFree(true)} onHighlight={showInText} />
+            </div>
+          )}
+          {card ? (
+            <div className="mb-8">
+              <AnalysisCardView record={record} turns={turns} card={card} aiReady={aiReady} working={cardState === "working"} onRegenerate={() => generateCard(true)} onHighlight={showInText} />
+              {cardState === "error" && <p className="mt-2 text-sm text-terracotta">카드를 다시 만들지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
+            </div>
+          ) : cardState === "working" ? (
+            <p className="mb-8 rounded-[5px] border border-dashed border-line px-6 py-5 text-ink-soft" role="status">분석 카드를 만들고 있어요…</p>
+          ) : cardState === "error" ? (
+            <div className="mb-8 flex items-center gap-3 rounded-[5px] border border-dashed border-terracotta/50 px-6 py-5">
+              <span className="mr-auto">카드를 만들지 못했어요. 기록은 저장되어 있어요.</span>
+              <Button variant="secondary" size="sm" onClick={() => generateCard(true)} icon={<RefreshCw size={14} aria-hidden />}>다시 시도</Button>
+            </div>
+          ) : null}
+
           {/* 수첩 한 페이지 */}
           <section className="relative rounded-[5px] border border-line bg-sheet px-8 py-8 shadow-paper">
             <MaskingTape color="sage" rotate={-2} width={90} className="absolute -top-3 left-8" />
             <dl className="flex flex-col gap-7 text-[15px]">
-              {record.oneLiner && (
+              {!card && record.oneLiner && (
                 <Item label="한 줄 평">
                   <p className="text-xl font-semibold leading-snug">{record.oneLiner}</p>
                 </Item>
@@ -209,7 +268,9 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               )}
               {record.freeText && (
                 <Item label="자유 기록">
-                  <p className="whitespace-pre-wrap leading-relaxed">{record.freeText}</p>
+                  <div id="free-text" className="scroll-mt-24">
+                    <HighlightText text={record.freeText} mark={highlight} />
+                  </div>
                 </Item>
               )}
               {answeredTurns.length > 0 && (
@@ -226,7 +287,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
                   </ul>
                 </Item>
               )}
-              {record.emotions.length > 0 && (
+              {!card && record.emotions.length > 0 && (
                 <Item label="감정">
                   <div className="flex flex-wrap gap-2">
                     {record.emotions.map((e) => (
@@ -235,7 +296,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
                   </div>
                 </Item>
               )}
-              {liked.length > 0 && (
+              {!card && liked.length > 0 && (
                 <Item label="좋았던 포인트">
                   <div className="flex flex-wrap items-center gap-2">
                     {liked.map((p) => (
@@ -247,7 +308,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
                   </div>
                 </Item>
               )}
-              {disliked.length > 0 && (
+              {!card && disliked.length > 0 && (
                 <Item label="아쉬웠던 포인트">
                   <div className="flex flex-col gap-2">
                     {disliked.map((p) => (
@@ -260,7 +321,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
                   </div>
                 </Item>
               )}
-              {quotes.length > 0 && (
+              {!card && quotes.length > 0 && (
                 <Item label="인용 메모">
                   <div className="flex flex-col gap-4">
                     {quotes.map((q) => (

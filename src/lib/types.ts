@@ -43,6 +43,8 @@ export interface RewindRecord {
   quotes: Quote[];
   photoIds: string[];
   folderIds: string[];
+  /** 자유 기록 AI 제안 중 아직 확인하지 않은 것 (포인트 제안은 points 의 confirmed:false) */
+  freeSuggestions?: FreeSuggestions;
   /** 설정의 "샘플 기록 불러오기"로 만든 기록 (샘플 지우기 때 이것만 지웁니다) */
   isSample?: boolean;
   createdAt: string;
@@ -72,11 +74,26 @@ export interface InterviewTurn {
   status: "pending" | "answered" | "skipped" | "unsure";
 }
 
+/** 카드 항목의 근거: "turn:<인터뷰 id>" | "first"(첫인상) | "oneliner"(한 줄 평) | "text:<자유 기록 원문 일부>" */
+export type CardSource = string;
+
+export interface CardField {
+  key: string;
+  value: string;
+  source: CardSource[];
+  isInferred: boolean;
+  userEdited: boolean;
+}
+
 export interface AnalysisCard {
   recordId: string;
-  fields: { key: string; value: string; source: string[]; isInferred: boolean; userEdited: boolean }[];
+  fields: CardField[];
   thoughtSeed?: { question: string; answer?: string; answeredAt?: string };
   generatedAt: string;
+  /** 누가 만들었는지: AI / AI 없이 답을 그대로 모은 기본 카드 */
+  generatedBy?: "ai" | "basic";
+  /** 카드를 만들 때 쓴 내용의 요약값. 내용이 바뀌면 다시 만듦 */
+  basis?: string;
 }
 
 export interface Folder {
@@ -110,4 +127,18 @@ export interface TasteSentenceCache {
   sentences: { text: string; evidenceRecordIds: string[] }[];
   generatedAt: string;
   recordCount: number;
+}
+
+export interface FreeSuggestions {
+  analyzedAt: string;
+  /** 분석한 원문의 요약값 (원문이 바뀌면 다시 분석) */
+  basis: string;
+  generatedBy: "ai" | "basic";
+  /** 제목이 비었을 때 "○○에 대한 기록인가요?" */
+  title?: string;
+  emotions: string[];
+  /** 인용으로 보이는 문장 (원문 그대로) */
+  quotes: string[];
+  /** 칩별 원문 근거. 키는 "liked:가사", "disliked:서사", "emotion:여운", "title" */
+  evidence: Record<string, string>;
 }
