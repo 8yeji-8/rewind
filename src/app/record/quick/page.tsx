@@ -15,6 +15,7 @@ import { SentenceStarters } from "@/components/record/SentenceStarters";
 import { firstBlank, type DirectionCard } from "@/lib/helpers";
 import { EMOTIONS, type PointDirection } from "@/lib/constants";
 import { useRecordEditor } from "@/lib/useRecordEditor";
+import { DeleteRecordButton } from "@/components/record/DeleteRecordButton";
 import type { RewindRecord } from "@/lib/types";
 
 const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 설정에서 데이터를 내보낸 뒤 정리해 주세요.";
@@ -23,7 +24,7 @@ function QuickRecordEditor() {
   const router = useRouter();
   const params = useSearchParams();
   const id = params.get("id");
-  const { record, notFound, patch, complete, savedAt, saveError, setSaveError } = useRecordEditor("quick", id, (newId) =>
+  const { record, notFound, patch, complete, discard, savedAt, saveError, setSaveError } = useRecordEditor("quick", id, (newId) =>
     router.replace(`/record/quick?id=${newId}`, { scroll: false }),
   );
   const [dropSuggest, setDropSuggest] = useState<"hidden" | "show" | "done">("hidden");
@@ -203,6 +204,7 @@ function QuickRecordEditor() {
                 ? `${record.status === "done" ? "자동 저장했어요" : "작성 중으로 자동 저장했어요"} · ${savedAt.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })}`
                 : "입력하면 자동으로 저장돼요")}
           </p>
+          {id && <DeleteRecordButton recordId={record.id} title={record.title} beforeDelete={discard} />}
           <Button size="lg" onClick={onSave} disabled={saving || !record.title.trim()} icon={<Save size={17} aria-hidden />}>
             저장하기
           </Button>

@@ -98,6 +98,13 @@ export function useRecordEditor(mode: RewindRecord["mode"], id: string | null, o
     };
   }, [flush]);
 
+  /** 지우기 전에: 남은 자동 저장을 취소해서 지운 기록이 다시 저장되지 않게 */
+  const discard = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    latest.current = null;
+  }, []);
+
   /** 저장 버튼: 작성 완료로 바꾸고 바로 저장 */
   const complete = useCallback(async () => {
     if (!latest.current) return null;
@@ -106,5 +113,5 @@ export function useRecordEditor(mode: RewindRecord["mode"], id: string | null, o
     return flush();
   }, [flush]);
 
-  return { record, notFound, patch, complete, flush, savedAt, saveError, setSaveError };
+  return { record, notFound, patch, complete, flush, discard, savedAt, saveError, setSaveError };
 }

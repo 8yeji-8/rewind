@@ -7,6 +7,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowLeft, Check, HelpCircle, KeyRound, Plus, RefreshCw, Send, SkipForward, Square } from "lucide-react";
 import { AutoCover, Button, Card, Chip, MaskingTape } from "@/components/ui";
 import { inputClass, textareaClass } from "@/components/record/Field";
+import { DeleteRecordButton } from "@/components/record/DeleteRecordButton";
 import { editHref } from "@/lib/archive";
 import { noteColorOfPoint } from "@/lib/constants";
 import { db, newId, saveRecord } from "@/lib/db";
@@ -307,6 +308,9 @@ function InterviewScreen() {
           여기까지만
         </Button>
         <p className="mt-2 text-center text-xs text-ink-soft">지금까지의 답으로 기록을 저장해요</p>
+        <div className="mt-6 flex justify-center">
+          <DeleteRecordButton recordId={record.id} title={record.title} />
+        </div>
       </aside>
     </div>
   );

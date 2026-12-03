@@ -11,6 +11,7 @@ export function SaveBar({
   disabled,
   onSave,
   hint,
+  extra,
 }: {
   status: "draft" | "done";
   savedAt: Date | null;
@@ -18,6 +19,8 @@ export function SaveBar({
   disabled: boolean;
   onSave: () => void;
   hint?: string;
+  /** 저장하기 왼쪽에 둘 버튼 (예: 삭제) */
+  extra?: React.ReactNode;
 }) {
   return (
     <div className="fixed bottom-0 left-60 right-0 z-20 border-t border-line bg-sheet/95 backdrop-blur-sm">
@@ -28,6 +31,7 @@ export function SaveBar({
               ? `${status === "done" ? "자동 저장했어요" : "작성 중으로 자동 저장했어요"} · ${savedAt.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })}`
               : hint ?? "입력하면 자동으로 저장돼요")}
         </p>
+        {extra}
         <Button size="lg" onClick={onSave} disabled={disabled} icon={<Save size={17} aria-hidden />}>
           저장하기
         </Button>

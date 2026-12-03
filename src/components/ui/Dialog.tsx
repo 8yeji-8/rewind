@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 type Props = {
@@ -21,8 +22,9 @@ export function Dialog({ open, onClose, title, children, footer }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
-  return (
+  if (!open || typeof document === "undefined") return null;
+  // body 바로 아래에 그려서, 고정 막대 같은 부모 안에 있어도 화면 가운데에 뜨게 함
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-4" onMouseDown={onClose}>
       <div
         role="dialog"
@@ -40,6 +42,7 @@ export function Dialog({ open, onClose, title, children, footer }: Props) {
         <div className="text-[15px] text-ink">{children}</div>
         {footer && <div className="mt-6 flex justify-end gap-2">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

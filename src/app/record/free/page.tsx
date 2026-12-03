@@ -15,6 +15,7 @@ import { SaveBar } from "@/components/record/SaveBar";
 import { EMOTIONS } from "@/lib/constants";
 import { newId } from "@/lib/db";
 import { useRecordEditor } from "@/lib/useRecordEditor";
+import { DeleteRecordButton } from "@/components/record/DeleteRecordButton";
 
 const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 설정에서 데이터를 내보낸 뒤 정리해 주세요.";
 
@@ -37,7 +38,7 @@ function FreeRecordEditor() {
   const router = useRouter();
   const params = useSearchParams();
   const id = params.get("id");
-  const { record, notFound, patch, complete, savedAt, saveError, setSaveError } = useRecordEditor("free", id, (newRecordId) =>
+  const { record, notFound, patch, complete, discard, savedAt, saveError, setSaveError } = useRecordEditor("free", id, (newRecordId) =>
     router.replace(`/record/free?id=${newRecordId}`, { scroll: false }),
   );
   const [infoOpen, setInfoOpen] = useState(false);
@@ -165,6 +166,7 @@ function FreeRecordEditor() {
       </div>
 
       <SaveBar
+        extra={id ? <DeleteRecordButton recordId={record.id} title={record.title} beforeDelete={discard} /> : undefined}
         status={record.status}
         savedAt={savedAt}
         error={saveError}

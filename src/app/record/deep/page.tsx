@@ -16,6 +16,7 @@ import { db } from "@/lib/db";
 import type { DirectionCard } from "@/lib/helpers";
 import { EMOTIONS, type PointDirection } from "@/lib/constants";
 import { useRecordEditor } from "@/lib/useRecordEditor";
+import { DeleteRecordButton } from "@/components/record/DeleteRecordButton";
 import type { RewindRecord } from "@/lib/types";
 
 const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 설정에서 데이터를 내보낸 뒤 정리해 주세요.";
@@ -24,7 +25,7 @@ function DeepRecordStart() {
   const router = useRouter();
   const params = useSearchParams();
   const id = params.get("id");
-  const { record, notFound, patch, flush, savedAt, saveError, setSaveError } = useRecordEditor("deep", id, (newId) =>
+  const { record, notFound, patch, flush, discard, savedAt, saveError, setSaveError } = useRecordEditor("deep", id, (newId) =>
     router.replace(`/record/deep?id=${newId}`, { scroll: false }),
   );
   const [helperOpen, setHelperOpen] = useState(false);
@@ -160,6 +161,7 @@ function DeepRecordStart() {
                   ? "콘텐츠 이름을 적으면 인터뷰를 시작할 수 있어요"
                   : "입력하면 자동으로 저장돼요")}
           </p>
+          {id && <DeleteRecordButton recordId={record.id} title={record.title} beforeDelete={discard} />}
           <Button size="lg" onClick={() => start()} disabled={starting || !record.title.trim()} icon={<MessageCircle size={17} aria-hidden />}>
             {resuming ? "인터뷰 이어 하기" : "인터뷰 시작"}
           </Button>
