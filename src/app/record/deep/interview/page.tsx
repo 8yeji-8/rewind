@@ -16,6 +16,7 @@ import { josa } from "@/lib/josa";
 import { answerToText, buildContext, planSlots, type QuestionSpec, type Slot } from "@/lib/interview";
 import { KEY_PROBLEM_EVENT, checkFollowUp, fetchAiStatus, fetchEasier, fetchQuestion } from "@/lib/interviewClient";
 import { useImageUrl } from "@/lib/useImageUrl";
+import { celebrate } from "@/lib/toast";
 import type { InterviewTurn, RewindRecord } from "@/lib/types";
 
 const TYPE_LABELS: Record<InterviewTurn["questionType"], string> = {
@@ -231,11 +232,12 @@ function InterviewScreen() {
     run("기록을 저장하고 있어요", async () => {
       if (pending) await db.interviewTurns.put({ ...pending, status: "skipped" });
       const rec = (await db.records.get(record.id))!;
-      await saveRecord({
+      const saved = await saveRecord({
         ...rec,
         status: "done",
         contentType: rec.contentType || "기타",
       });
+      if (rec.status === "draft") await celebrate(saved);
       router.push(`/record/${record.id}`);
     });
 
@@ -292,7 +294,7 @@ function InterviewScreen() {
           <Card className="mt-8">
             <p className="font-semibold">준비한 질문이 모두 끝났어요. 이야기해 주셔서 고마워요.</p>
             <p className="mt-1 text-sm text-ink-soft">
-              {answeredCount ? "답해 주신 내용으로 기록을 저장할게요. (분석 카드는 다음 단계에서 만들어져요)" : "답이 없어서 카드 없이 기록만 저장돼요."}
+              {answeredCount ? "답해 주신 내용으로 분석 카드를 만들어 드릴게요." : "답이 없어서 카드 없이 기록만 저장돼요."}
             </p>
             <Button className="mt-4" onClick={stopHere} icon={<Check size={16} aria-hidden />}>
               기록 저장하고 보기

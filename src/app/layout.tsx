@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { Toaster } from "@/components/layout/Toaster";
 
 export const metadata: Metadata = {
   title: "Re:wind",
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <div className="mx-auto w-full max-w-[1200px]">{children}</div>
           </main>
         </div>
+        <Toaster />
       </body>
     </html>
   );

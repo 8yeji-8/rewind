@@ -15,6 +15,7 @@ import { SaveBar } from "@/components/record/SaveBar";
 import { EMOTIONS } from "@/lib/constants";
 import { newId } from "@/lib/db";
 import { useRecordEditor } from "@/lib/useRecordEditor";
+import { celebrate } from "@/lib/toast";
 import { DeleteRecordButton } from "@/components/record/DeleteRecordButton";
 
 const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 설정에서 데이터를 내보낸 뒤 정리해 주세요.";
@@ -65,9 +66,13 @@ function FreeRecordEditor() {
 
   const onSave = async () => {
     setSaving(true);
+    const wasDraft = record?.status !== "done";
     const saved = await complete();
     setSaving(false);
-    if (saved) router.push(`/record/${saved.id}`);
+    if (saved) {
+      if (wasDraft) await celebrate(saved);
+      router.push(`/record/${saved.id}`);
+    }
   };
 
   return (
@@ -146,7 +151,7 @@ function FreeRecordEditor() {
               <ChipSelect options={EMOTIONS} selected={record.emotions} onChange={(emotions) => patch({ emotions })} customKind="emotion" />
             </Field>
             <PointPicker direction="both" contentType={record.contentType} points={record.points} onChange={(points) => patch({ points })} />
-            <p className="text-xs text-ink-soft">고르지 않아도 괜찮아요. AI가 글을 읽고 좋았던 점과 아쉬웠던 점을 제안하는 기능은 6단계에서 붙어요.</p>
+            <p className="text-xs text-ink-soft">고르지 않아도 괜찮아요. 저장하면 글을 읽고 좋았던 점과 아쉬웠던 점을 제안해 드려요.</p>
           </div>
         </Fold>
 

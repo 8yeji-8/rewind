@@ -43,7 +43,7 @@ function SuggestTag() {
   return <span className="ml-1 rounded-[2px] border border-dashed border-ink-soft/60 px-1 text-[11px] text-ink-soft">제안</span>;
 }
 
-/** 인터뷰 질문과 답 (분석 카드는 6단계에서 만들어짐) */
+/** 인터뷰 질문과 답 */
 function InterviewLog({ turns }: { turns: InterviewTurn[] }) {
   return (
     <ol className="flex flex-col gap-4">

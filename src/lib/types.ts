@@ -123,7 +123,11 @@ export interface CustomChip {
 }
 
 export interface TasteSentenceCache {
-  id: "current";
+  /** 필터별로 따로 저장 (예: "all|전체") */
+  id: string;
+  /** 문장을 만들 때 쓴 집계의 요약값. 기록이 바뀌면 다시 만듦 */
+  basis?: string;
+  generatedBy?: "ai" | "basic";
   sentences: { text: string; evidenceRecordIds: string[] }[];
   generatedAt: string;
   recordCount: number;

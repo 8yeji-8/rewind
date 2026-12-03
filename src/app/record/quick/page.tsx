@@ -15,6 +15,7 @@ import { SentenceStarters } from "@/components/record/SentenceStarters";
 import { firstBlank, type DirectionCard } from "@/lib/helpers";
 import { EMOTIONS, type PointDirection } from "@/lib/constants";
 import { useRecordEditor } from "@/lib/useRecordEditor";
+import { celebrate } from "@/lib/toast";
 import { DeleteRecordButton } from "@/components/record/DeleteRecordButton";
 import type { RewindRecord } from "@/lib/types";
 
@@ -81,9 +82,13 @@ function QuickRecordEditor() {
 
   const onSave = async () => {
     setSaving(true);
+    const wasDraft = record?.status !== "done";
     const saved = await complete();
     setSaving(false);
-    if (saved) router.push(`/record/${saved.id}`);
+    if (saved) {
+      if (wasDraft) await celebrate(saved);
+      router.push(`/record/${saved.id}`);
+    }
   };
 
   return (
