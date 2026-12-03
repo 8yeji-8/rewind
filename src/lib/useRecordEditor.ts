@@ -106,5 +106,5 @@ export function useRecordEditor(mode: RewindRecord["mode"], id: string | null, o
     return flush();
   }, [flush]);
 
-  return { record, notFound, patch, complete, savedAt, saveError, setSaveError };
+  return { record, notFound, patch, complete, flush, savedAt, saveError, setSaveError };
 }

@@ -8,11 +8,12 @@ import { ArrowLeft, Check, FolderPlus, MessageCircle, Pencil, Star, Trash2 } fro
 import { Button, ButtonLink, Card, Chip, Dialog, MaskingTape } from "@/components/ui";
 import { RecordCover } from "@/components/archive/RecordCover";
 import { inputClass } from "@/components/record/Field";
-import { MODE_LABELS, editHref } from "@/lib/archive";
-import { createFolder, db, deleteRecord, setRecordInFolder } from "@/lib/db";
+import { MODE_LABELS, editHref, recordHref } from "@/lib/archive";
+import { createFolder, db, deleteRecord, saveRecord, setRecordInFolder } from "@/lib/db";
+import { answerToText, planSlots } from "@/lib/interview";
 import { WATCH_STATUSES, noteColorOfPoint } from "@/lib/constants";
 import { useImageUrl } from "@/lib/useImageUrl";
-import type { RewindRecord } from "@/lib/types";
+import type { InterviewTurn, RewindRecord } from "@/lib/types";
 
 function Photo({ id }: { id: string }) {
   const url = useImageUrl(id);
@@ -35,6 +36,20 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
 
 function SuggestTag() {
   return <span className="ml-1 rounded-[2px] border border-dashed border-ink-soft/60 px-1 text-[11px] text-ink-soft">제안</span>;
+}
+
+/** 인터뷰 질문과 답 (분석 카드는 6단계에서 만들어짐) */
+function InterviewLog({ turns }: { turns: InterviewTurn[] }) {
+  return (
+    <ol className="flex flex-col gap-4">
+      {turns.map((t) => (
+        <li key={t.id}>
+          <p className="text-sm text-ink-soft">Q. {t.question}</p>
+          <p className="mt-1 whitespace-pre-wrap">{answerToText(t)}</p>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 /** 폴더에 넣기 창: 체크로 넣고 빼기, 새 폴더 바로 만들기 */
@@ -92,6 +107,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
   const router = useRouter();
   const record = useLiveQuery(() => db.records.get(id), [id], null);
   const folders = useLiveQuery(() => db.folders.toArray(), []);
+  const turns = useLiveQuery(() => db.interviewTurns.where("recordId").equals(id).sortBy("order"), [id]) ?? [];
   const [dialog, setDialog] = useState<"folder" | "delete" | null>(null);
 
   if (record === null) return <p className="text-ink-soft">불러오는 중이에요…</p>;
@@ -111,7 +127,20 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
   const watch = WATCH_STATUSES.find((s) => s.value === record.watchStatus)?.label;
   const quotes = record.quotes.filter((q) => q.text.trim());
   const myFolders = (folders ?? []).filter((f) => record.folderIds.includes(f.id));
-  const edit = editHref(record);
+  const edit = record.status === "draft" ? recordHref(record) : editHref(record);
+  const answeredTurns = turns.filter((t) => t.status === "answered");
+  // 건너뛰었거나 잘 모르겠다고 한 질문 (쉬운 질문으로 바꿔서 답했으면 제외) → 6단계 생각 씨앗 후보
+  const openTurns = turns.filter(
+    (t) => (t.status === "skipped" || t.status === "unsure") && !turns.some((r) => r.replacedFromTurnId === t.id && r.status === "answered"),
+  );
+  const usedSlots = turns.reduce((m, t) => Math.max(m, t.slot ?? -1), -1) + 1;
+  const canAskMore = usedSlots < planSlots(record).length;
+
+  // "더 이야기해 볼까요?": 같은 기록에 인터뷰를 이어서 시작 (1분 기록은 심층 기록으로 전환)
+  const startInterview = async () => {
+    if (record.mode === "quick") await saveRecord({ ...record, mode: "deep" });
+    router.push(`/record/deep/interview?id=${record.id}&start=1`);
+  };
 
   return (
     <>
@@ -152,15 +181,9 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
             </div>
             {/* 상단 메뉴 */}
             <div className="flex shrink-0 gap-1">
-              {edit ? (
-                <ButtonLink href={edit} variant="ghost" size="sm" icon={<Pencil size={15} aria-hidden />}>
-                  {record.status === "draft" ? "이어서 쓰기" : "수정"}
-                </ButtonLink>
-              ) : (
-                <Button variant="ghost" size="sm" disabled title="심층 기록 수정 화면은 5단계에서 만들어져요" icon={<Pencil size={15} aria-hidden />}>
-                  수정
-                </Button>
-              )}
+              <ButtonLink href={edit} variant="ghost" size="sm" icon={<Pencil size={15} aria-hidden />}>
+                {record.status === "draft" ? "이어서 쓰기" : "수정"}
+              </ButtonLink>
               <Button variant="ghost" size="sm" onClick={() => setDialog("folder")} icon={<FolderPlus size={15} aria-hidden />}>
                 폴더에 넣기
               </Button>
@@ -187,6 +210,20 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               {record.freeText && (
                 <Item label="자유 기록">
                   <p className="whitespace-pre-wrap leading-relaxed">{record.freeText}</p>
+                </Item>
+              )}
+              {answeredTurns.length > 0 && (
+                <Item label="AI 인터뷰">
+                  <InterviewLog turns={answeredTurns} />
+                </Item>
+              )}
+              {openTurns.length > 0 && (
+                <Item label="아직 답하지 않은 질문">
+                  <ul className="flex flex-col gap-1.5 text-ink-soft">
+                    {openTurns.map((t) => (
+                      <li key={t.id}>· {t.question}</li>
+                    ))}
+                  </ul>
                 </Item>
               )}
               {record.emotions.length > 0 && (
@@ -263,17 +300,21 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
                 </Item>
               )}
             </dl>
-            {!record.oneLiner && !record.emotions.length && !record.points.length && !quotes.length && !record.freeText && !record.firstImpression && (
+            {!record.oneLiner && !record.emotions.length && !record.points.length && !quotes.length && !record.freeText && !record.firstImpression && !answeredTurns.length && (
               <p className="text-ink-soft">아직 이름만 남긴 기록이에요. 떠오르는 게 있으면 언제든 덧붙여 주세요.</p>
             )}
           </section>
 
-          <div className="mt-10 flex flex-col items-center gap-2">
-            <button type="button" disabled className="inline-flex h-12 items-center gap-2 rounded-[3px] border border-navy px-6 text-navy opacity-50">
-              <MessageCircle size={17} aria-hidden /> 더 이야기해 볼까요?
-            </button>
-            <p className="text-xs text-ink-soft">AI 인터뷰는 5단계에서 연결돼요.</p>
-          </div>
+          {record.status === "done" && canAskMore && (
+            <div className="mt-10 flex flex-col items-center gap-2">
+              <Button variant="secondary" size="lg" onClick={startInterview} icon={<MessageCircle size={17} aria-hidden />}>
+                {turns.length ? "AI 질문 이어서 받기" : record.mode === "free" ? "AI 질문 받아 보기" : "더 이야기해 볼까요?"}
+              </Button>
+              <p className="text-xs text-ink-soft">
+                {record.mode === "quick" ? "같은 기록에 AI 인터뷰를 이어서 해요. 심층 기록으로 바뀌어요." : "같은 기록에 AI 인터뷰를 이어서 해요."}
+              </p>
+            </div>
+          )}
         </div>
       </div>
 

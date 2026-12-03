@@ -60,6 +60,12 @@ export interface InterviewTurn {
   options?: string[];
   starters?: string[];
   replacedFromTurnId?: string;
+  /** 몇 번째 질문 자리인지 (꼬리 질문·쉬운 질문은 원래 질문과 같은 자리) */
+  slot?: number;
+  /** 척도형 양 끝 라벨 [1점 쪽, 5점 쪽] */
+  scaleLabels?: string[];
+  /** "다른 질문"으로 한 번 바꾼 질문인지 */
+  rephrased?: boolean;
   answerText?: string;
   answerChoices?: string[];
   answerScale?: number;

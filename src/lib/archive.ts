@@ -73,13 +73,14 @@ export function groupBy<T>(items: T[], keysOf: (item: T) => string[], order: str
 
 /** 기록으로 가는 주소: 작성 중이면 멈춘 곳부터 이어 쓰기 */
 export function recordHref(r: RewindRecord) {
-  if (r.status === "draft" && r.mode !== "deep") return editHref(r)!;
+  // 심층 기록은 인터뷰 화면으로 (인터뷰를 시작하지 않았으면 그 화면이 기록 정보 화면으로 보내 줌)
+  if (r.status === "draft") return r.mode === "deep" ? `/record/deep/interview?id=${r.id}` : editHref(r);
   return `/record/${r.id}`;
 }
 
-/** 수정 화면 주소 (심층 기록은 5단계에서 연결) */
-export function editHref(r: RewindRecord): string | null {
+/** 수정 화면 주소 */
+export function editHref(r: RewindRecord): string {
   if (r.mode === "quick") return `/record/quick?id=${r.id}`;
   if (r.mode === "free") return `/record/free?id=${r.id}`;
-  return null;
+  return `/record/deep?id=${r.id}`;
 }

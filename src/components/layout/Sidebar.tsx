@@ -17,7 +17,7 @@ const NAV: { href: string; label: string; icon: typeof House; color: NoteColor }
 /** 왼쪽 세로 사이드바. 수첩 옆면에 붙은 인덱스 탭 모양 */
 const MODES = [
   { label: "1분 기록", desc: "한 화면에서 가볍게 끝내요", href: "/record/quick" },
-  { label: "심층 기록", desc: "AI 인터뷰로 깊게 (5단계에서 열려요)", href: null },
+  { label: "심층 기록", desc: "AI 인터뷰로 깊게 남겨요", href: "/record/deep" },
   { label: "자유 기록", desc: "빈 페이지에 자유롭게 써요", href: "/record/free" },
 ];
 
