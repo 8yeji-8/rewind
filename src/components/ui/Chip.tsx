@@ -8,8 +8,8 @@ type ChipProps = {
   selected?: boolean;
   /**
    * liked: 좋았던 포인트용. 선택하면 포인트 그룹 색으로 채워짐
-   * disliked: 아쉬웠던 포인트용. 선택하면 테라코타 테두리
-   * neutral: 감정·이유 등 일반 칩. 선택하면 네이비 테두리
+   * disliked: 아쉬웠던 포인트용. 선택하면 오렌지로 채워짐
+   * neutral: 감정·이유 등 일반 칩. 선택하면 검정으로 채워짐
    */
   variant?: "liked" | "disliked" | "neutral";
   /** liked 칩이 채워질 색 */
@@ -17,19 +17,19 @@ type ChipProps = {
   onToggle?: () => void;
 };
 
-/** 라벨 스티커 느낌의 선택 칩. 한 번 누르면 선택, 다시 누르면 해제 */
+/** 알약 모양 선택 칩. 한 번 누르면 선택, 다시 누르면 해제 */
 export function Chip({ label, selected = false, variant = "neutral", color = "yellow", onToggle }: ChipProps) {
   let style: React.CSSProperties | undefined;
-  let cls = "border-line bg-sheet text-ink hover:border-ink-soft";
+  let cls = "border-ink/25 bg-sheet text-ink hover:border-ink";
 
   if (selected) {
     if (variant === "liked") {
       style = { backgroundColor: NOTE_COLORS[color] };
-      cls = "border-ink/25 text-ink";
+      cls = "border-ink text-ink";
     } else if (variant === "disliked") {
-      cls = "border-terracotta bg-sheet text-terracotta ring-1 ring-inset ring-terracotta";
+      cls = "border-orange bg-orange text-ink";
     } else {
-      cls = "border-navy bg-sheet text-navy ring-1 ring-inset ring-navy";
+      cls = "border-ink bg-ink text-sheet";
     }
   }
 
@@ -39,10 +39,8 @@ export function Chip({ label, selected = false, variant = "neutral", color = "ye
       aria-pressed={selected}
       onClick={onToggle}
       style={style}
-      className={`relative inline-flex h-8 items-center gap-1 rounded-[3px] border pl-2.5 pr-3 text-sm transition-colors ${cls}`}
+      className={`relative inline-flex h-9 items-center gap-1 rounded-full border-[1.5px] px-3.5 text-sm font-bold transition-colors ${cls}`}
     >
-      {/* 라벨 스티커의 구멍 느낌 */}
-      <span aria-hidden className="mr-0.5 h-1.5 w-1.5 rounded-full border border-current opacity-40" />
       {label}
       {selected && variant === "liked" && <Check size={14} strokeWidth={2} aria-hidden />}
     </button>

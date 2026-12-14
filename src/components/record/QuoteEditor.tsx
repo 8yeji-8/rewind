@@ -14,7 +14,7 @@ export function QuoteEditor({ quotes, onChange }: { quotes: Quote[]; onChange: (
   return (
     <div className="flex flex-col gap-4">
       {quotes.map((q, i) => (
-        <div key={q.id} className="relative rounded-[4px] border border-line bg-paper/60 p-4 pl-5">
+        <div key={q.id} className="relative rounded-2xl border border-line bg-paper/60 p-4 pl-5">
           <span aria-hidden className="absolute bottom-3 left-0 top-3 w-1 rounded-r bg-note-pink" />
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-semibold text-ink-soft">인용 메모 {i + 1}</span>
@@ -30,13 +30,13 @@ export function QuoteEditor({ quotes, onChange }: { quotes: Quote[]; onChange: (
             className={textareaClass}
           />
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-[3px] border border-line bg-sheet p-0.5">
+            <div className="inline-flex rounded-full border border-line bg-sheet p-0.5">
               {QUOTE_KINDS.map((k) => (
                 <button
                   key={k}
                   type="button"
                   onClick={() => update(q.id, { kind: k })}
-                  className={`h-8 rounded-[2px] px-3 text-sm ${q.kind === k ? "bg-navy text-sheet" : "text-ink-soft hover:text-ink"}`}
+                  className={`h-8 rounded-full px-3 text-sm ${q.kind === k ? "bg-navy text-sheet" : "text-ink-soft hover:text-ink"}`}
                 >
                   {k}
                 </button>

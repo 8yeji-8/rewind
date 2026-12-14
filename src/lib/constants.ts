@@ -12,12 +12,36 @@ export type NoteColor = "yellow" | "sage" | "pink" | "blue" | "lavender";
 
 /** 포스트잇 색 이름 → 실제 색 */
 export const NOTE_COLORS: Record<NoteColor, string> = {
-  yellow: "#EDE0B5",
-  sage: "#CBD5C0",
-  pink: "#E8CFC9",
-  blue: "#C9D6DF",
-  lavender: "#D6D0DE",
+  yellow: "#DDF163",
+  sage: "#BDF2CF",
+  pink: "#F49BB4",
+  blue: "#9CC2FF",
+  lavender: "#C7B4F3",
 };
+
+/** 표지·카드 색 한 벌: 바탕과 그 위 글자색 */
+export type CardTheme = { bg: string; ink: string };
+
+/** 콘텐츠 종류별 카드 색 (표지 사진이 없거나 색을 못 뽑았을 때) */
+const CONTENT_THEMES: Record<string, CardTheme> = {
+  lime: { bg: "#DDF163", ink: "#000000" },
+  orange: { bg: "#FF5B1F", ink: "#000000" },
+  lilac: { bg: "#C7B4F3", ink: "#000000" },
+  mint: { bg: "#BDF2CF", ink: "#000000" },
+  forest: { bg: "#0E4A2B", ink: "#BDF2CF" },
+  cobalt: { bg: "#2F6BFF", ink: "#FFFFFF" },
+  rose: { bg: "#F49BB4", ink: "#000000" },
+  mustard: { bg: "#E6B935", ink: "#000000" },
+  grey: { bg: "#D4D4D0", ink: "#000000" },
+};
+const CONTENT_THEME_OF: Record<ContentType, keyof typeof CONTENT_THEMES> = {
+  책: "lime", 웹소설: "lime", 웹툰: "cobalt", 영화: "orange", 드라마: "orange", "예능·프로그램": "orange",
+  공연: "lilac", 전시: "lilac", 음악: "mint", 앨범: "forest", 게임: "mustard",
+  "유튜브·숏폼": "rose", "SNS·밈": "rose", 광고: "cobalt", 마케팅: "cobalt", 팝업스토어: "rose", 디자인: "lilac", 기타: "grey",
+};
+export function contentTheme(type?: string): CardTheme {
+  return CONTENT_THEMES[CONTENT_THEME_OF[type as ContentType] ?? "grey"];
+}
 
 export type PointGroup = "이야기" | "말과 글" | "감각" | "기획" | "시대" | "기타";
 

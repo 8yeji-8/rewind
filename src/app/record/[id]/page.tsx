@@ -25,7 +25,7 @@ function Photo({ id }: { id: string }) {
   return url ? (
     <a href={url} target="_blank" rel="noreferrer">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt="첨부 사진" className="h-32 w-32 rounded-[4px] border border-line object-cover" />
+      <img src={url} alt="첨부 사진" className="h-32 w-32 rounded-2xl border border-line object-cover" />
     </a>
   ) : null;
 }
@@ -40,7 +40,7 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function SuggestTag() {
-  return <span className="ml-1 rounded-[2px] border border-dashed border-ink-soft/60 px-1 text-[11px] text-ink-soft">제안</span>;
+  return <span className="ml-1 rounded-full border border-dashed border-ink-soft/60 px-1 text-[11px] text-ink-soft">제안</span>;
 }
 
 /** 인터뷰 질문과 답 */
@@ -79,9 +79,9 @@ function FolderDialog({ record, onClose }: { record: RewindRecord; onClose: () =
                 type="button"
                 onClick={() => setRecordInFolder(record.id, f.id, !inside)}
                 aria-pressed={inside}
-                className="flex w-full items-center gap-3 rounded-[3px] px-2 py-2 text-left hover:bg-paper"
+                className="flex w-full items-center gap-3 rounded-full px-2 py-2 text-left hover:bg-paper"
               >
-                <span className={`flex h-5 w-5 items-center justify-center rounded-[3px] border ${inside ? "border-navy bg-navy text-sheet" : "border-line bg-sheet"}`}>
+                <span className={`flex h-5 w-5 items-center justify-center rounded-md border ${inside ? "border-navy bg-navy text-sheet" : "border-line bg-sheet"}`}>
                   {inside && <Check size={13} />}
                 </span>
                 {f.name}
@@ -115,7 +115,7 @@ function HighlightText({ text, mark }: { text: string; mark: string | null }) {
   return (
     <p className="whitespace-pre-wrap leading-relaxed">
       {text.slice(0, at)}
-      <mark className="rounded-[2px] bg-note-yellow px-0.5 text-ink">{text.slice(at, at + mark.length)}</mark>
+      <mark className="rounded bg-note-yellow px-0.5 text-ink">{text.slice(at, at + mark.length)}</mark>
       {text.slice(at + mark.length)}
     </p>
   );
@@ -231,7 +231,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
           </div>
 
           {keyProblem && (
-            <p className="mb-4 rounded-[4px] border border-line bg-note-yellow/50 px-4 py-3 text-sm">API 키가 올바르지 않아요. 키를 다시 확인해 주세요.</p>
+            <p className="mb-4 rounded-2xl border border-line bg-note-yellow/50 px-4 py-3 text-sm">API 키가 올바르지 않아요. 키를 다시 확인해 주세요.</p>
           )}
           {record.mode === "free" && record.status === "done" && !record.noAnalysis && record.freeText?.trim() && (
             <div className="mb-6">
@@ -244,16 +244,16 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               {cardState === "error" && <p className="mt-2 text-sm text-terracotta">카드를 다시 만들지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
             </div>
           ) : cardState === "working" ? (
-            <p className="mb-8 rounded-[5px] border border-dashed border-line px-6 py-5 text-ink-soft" role="status">분석 카드를 만들고 있어요…</p>
+            <p className="mb-8 rounded-[28px] border border-dashed border-line px-6 py-5 text-ink-soft" role="status">분석 카드를 만들고 있어요…</p>
           ) : cardState === "error" ? (
-            <div className="mb-8 flex items-center gap-3 rounded-[5px] border border-dashed border-terracotta/50 px-6 py-5">
+            <div className="mb-8 flex items-center gap-3 rounded-[28px] border border-dashed border-terracotta/50 px-6 py-5">
               <span className="mr-auto">카드를 만들지 못했어요. 기록은 저장되어 있어요.</span>
               <Button variant="secondary" size="sm" onClick={() => generateCard(true)} icon={<RefreshCw size={14} aria-hidden />}>다시 시도</Button>
             </div>
           ) : null}
 
           {/* 수첩 한 페이지 */}
-          <section className="relative rounded-[5px] border border-line bg-sheet px-8 py-8 shadow-paper">
+          <section className="relative rounded-[28px] bg-sheet px-8 py-8">
             <MaskingTape color="sage" rotate={-2} width={90} className="absolute -top-3 left-8" />
             <dl className="flex flex-col gap-7 text-[15px]">
               {!card && record.oneLiner && (
@@ -353,7 +353,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
                 <Item label="들어 있는 폴더">
                   <div className="flex flex-wrap gap-2">
                     {myFolders.map((f) => (
-                      <Link key={f.id} href={`/archive?view=folder&folder=${f.id}`} className="rounded-[3px] border border-line bg-paper px-2.5 py-1 text-sm hover:border-ink-soft">
+                      <Link key={f.id} href={`/archive?view=folder&folder=${f.id}`} className="rounded-full border border-line bg-paper px-2.5 py-1 text-sm hover:border-ink-soft">
                         {f.name}
                       </Link>
                     ))}

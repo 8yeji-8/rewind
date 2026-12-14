@@ -107,7 +107,7 @@ function QuickRecordEditor() {
         <Card title="콘텐츠 정보">
           <ContentInfoSection record={record} patch={update} onError={onError} />
           {dropSuggest === "show" && (
-            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[4px] border border-terracotta/50 bg-note-pink/30 px-4 py-3 text-sm">
+            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-terracotta/50 bg-note-pink/30 px-4 py-3 text-sm">
               <span className="mr-auto">하차하셨네요. 아쉬웠던 점도 함께 남겨 볼까요?</span>
               <Button size="sm" variant="secondary" onClick={() => { update({ pointDirection: "disliked" }); setDropSuggest("done"); }}>
                 아쉬웠던 점으로
@@ -133,7 +133,7 @@ function QuickRecordEditor() {
               </Field>
             </div>
             {feelingOnly && (
-              <div className="flex items-center gap-3 rounded-[4px] bg-note-yellow/50 px-4 py-3 text-sm">
+              <div className="flex items-center gap-3 rounded-2xl bg-note-yellow/50 px-4 py-3 text-sm">
                 <span className="mr-auto">느낌만 남기기: 감정만 고르고 아래 저장하기를 눌러 주세요.</span>
                 <button type="button" onClick={() => setFeelingOnly(false)} className="text-ink-soft underline underline-offset-4 hover:text-ink">
                   포인트도 고를래요
@@ -177,7 +177,7 @@ function QuickRecordEditor() {
           />
         </Card>
 
-        <section className="rounded-[5px] border border-line bg-sheet shadow-paper">
+        <section className="rounded-[28px] bg-sheet">
           <button
             type="button"
             onClick={() => setQuotesOpen(!showQuotes)}

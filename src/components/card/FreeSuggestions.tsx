@@ -14,7 +14,7 @@ function SuggestChip({ label, color, evidence, onConfirm, onRemove, onShow }: {
   label: string; color?: string; evidence?: string; onConfirm: () => void; onRemove: () => void; onShow: (s: string) => void;
 }) {
   return (
-    <span className="inline-flex items-center overflow-hidden rounded-[3px] border border-dashed border-ink-soft/60 bg-sheet text-sm">
+    <span className="inline-flex items-center overflow-hidden rounded-full border border-dashed border-ink-soft/60 bg-sheet text-sm">
       <button
         type="button"
         onClick={() => evidence && onShow(evidence)}
@@ -71,11 +71,11 @@ export function FreeSuggestions({ record, working, failed, onRetry, onHighlight 
   };
 
   if (working && !s) {
-    return <p className="rounded-[4px] border border-dashed border-line px-5 py-4 text-sm text-ink-soft">글을 읽고 포인트와 감정을 찾고 있어요…</p>;
+    return <p className="rounded-2xl border border-dashed border-line px-5 py-4 text-sm text-ink-soft">글을 읽고 포인트와 감정을 찾고 있어요…</p>;
   }
   if (failed && !s) {
     return (
-      <div className="flex items-center gap-3 rounded-[4px] border border-dashed border-terracotta/50 px-5 py-4 text-sm">
+      <div className="flex items-center gap-3 rounded-2xl border border-dashed border-terracotta/50 px-5 py-4 text-sm">
         <span className="mr-auto">제안을 만들지 못했어요.</span>
         <Button size="sm" variant="secondary" onClick={onRetry}>다시 시도</Button>
       </div>
@@ -84,7 +84,7 @@ export function FreeSuggestions({ record, working, failed, onRetry, onHighlight 
   if (!s) return null;
 
   return (
-    <section className="rounded-[5px] border border-dashed border-ink-soft/50 bg-note-yellow/25 px-6 py-5" aria-label="자유 기록 제안">
+    <section className="rounded-[28px] border border-dashed border-ink-soft/50 bg-note-yellow/25 px-6 py-5" aria-label="자유 기록 제안">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
         <Sparkles size={15} aria-hidden /> {s.generatedBy === "ai" ? "AI 제안" : "글에서 찾은 단어로 만든 제안"}
         <span className="font-normal text-ink-soft">· 원문은 그대로예요. 맞으면 ✓, 아니면 ✕ 를 눌러 주세요.</span>

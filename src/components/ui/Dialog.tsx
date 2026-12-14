@@ -31,10 +31,10 @@ export function Dialog({ open, onClose, title, children, footer }: Props) {
         aria-modal="true"
         aria-label={title}
         onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-[6px] border border-line bg-sheet p-6 shadow-[0_8px_30px_rgba(47,45,42,0.18)]"
+        className="w-full max-w-md rounded-[28px] bg-sheet p-7 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)]"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
           <button type="button" onClick={onClose} aria-label="닫기" className="text-ink-soft hover:text-ink">
             <X size={18} />
           </button>

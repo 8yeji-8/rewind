@@ -5,20 +5,20 @@ type Variant = "primary" | "secondary" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-[3px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40";
 
 const variants: Record<Variant, string> = {
-  // 주 버튼: 딥 네이비 배경
-  primary: "bg-navy text-sheet hover:bg-navy-dark border border-navy",
-  // 보조 버튼: 테두리만
-  secondary: "border border-navy text-navy bg-transparent hover:bg-navy/5",
+  // 주 버튼: 검정 알약
+  primary: "bg-ink text-sheet hover:bg-navy-dark border-[1.5px] border-ink",
+  // 보조 버튼: 검정 테두리 알약
+  secondary: "border-[1.5px] border-ink text-ink bg-transparent hover:bg-ink/5",
   // 글자만 있는 버튼
-  ghost: "text-ink-soft hover:text-ink hover:bg-ink/5 border border-transparent",
+  ghost: "text-ink-soft hover:text-ink hover:bg-ink/5 border-[1.5px] border-transparent",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-sm",
-  md: "h-10 px-4 text-[15px]",
+  sm: "h-9 px-4 text-sm",
+  md: "h-11 px-5 text-[15px]",
   lg: "h-12 px-6 text-base",
 };
 

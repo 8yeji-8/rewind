@@ -22,7 +22,7 @@ const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄
 
 function Fold({ title, hint, open, onToggle, children }: { title: string; hint?: string; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
-    <section className="rounded-[5px] border border-line bg-sheet shadow-paper">
+    <section className="rounded-[28px] bg-sheet">
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center justify-between px-6 py-5 text-left">
         <span className="text-base font-semibold">
           {title}
@@ -81,7 +81,7 @@ function FreeRecordEditor() {
 
       <div className="flex flex-col gap-6 pb-28">
         {/* 빈 페이지 */}
-        <section className="rounded-[5px] border border-line bg-sheet px-10 pb-8 pt-9 shadow-paper">
+        <section className="rounded-[28px] bg-sheet px-10 pb-8 pt-9">
           <input
             value={record.title}
             onChange={(e) => patch({ title: e.target.value })}

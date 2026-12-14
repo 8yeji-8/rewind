@@ -60,13 +60,13 @@ export function ContentInfoSection({ record, patch, onError, hideTitle, hidePhot
 
       <Field label="감상 상태">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-[3px] border border-line bg-sheet p-0.5">
+          <div className="inline-flex rounded-full border border-line bg-sheet p-0.5">
             {WATCH_STATUSES.map((s) => (
               <button
                 key={s.value}
                 type="button"
                 onClick={() => patch({ watchStatus: s.value as WatchStatus })}
-                className={`h-9 rounded-[2px] px-4 text-sm ${record.watchStatus === s.value ? "bg-navy text-sheet" : "text-ink-soft hover:text-ink"}`}
+                className={`h-9 rounded-full px-4 text-sm ${record.watchStatus === s.value ? "bg-navy text-sheet" : "text-ink-soft hover:text-ink"}`}
               >
                 {s.label}
               </button>

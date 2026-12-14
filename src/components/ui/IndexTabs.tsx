@@ -12,11 +12,11 @@ type Props = {
   children?: ReactNode;
 };
 
-/** 서류철 인덱스 탭 모양의 화면 전환 탭 */
+/** 알약 모양 화면 전환 탭. 선택된 탭은 검정으로 채워져요 */
 export function IndexTabs({ tabs, value, onChange, children }: Props) {
   return (
     <div>
-      <div role="tablist" className="flex items-end gap-1 pl-3">
+      <div role="tablist" className="flex flex-wrap gap-1.5">
         {tabs.map((t) => {
           const active = t.value === value;
           return (
@@ -26,10 +26,8 @@ export function IndexTabs({ tabs, value, onChange, children }: Props) {
               role="tab"
               aria-selected={active}
               onClick={() => onChange(t.value)}
-              className={`relative -mb-px rounded-t-[6px] border border-line px-5 text-sm transition-colors ${
-                active
-                  ? "z-10 h-10 border-b-sheet bg-sheet font-semibold text-ink"
-                  : "h-9 bg-[#EEEAE2] text-ink-soft hover:bg-[#F3F0E9] hover:text-ink"
+              className={`h-10 rounded-full border-[1.5px] border-ink px-4 text-sm font-bold transition-colors ${
+                active ? "bg-ink text-sheet" : "bg-transparent text-ink hover:bg-ink/5"
               }`}
             >
               {t.label}
@@ -37,7 +35,7 @@ export function IndexTabs({ tabs, value, onChange, children }: Props) {
           );
         })}
       </div>
-      <div role="tabpanel" className="rounded-[5px] border border-line bg-sheet p-6 shadow-paper">
+      <div role="tabpanel" className="mt-8">
         {children}
       </div>
     </div>

@@ -9,7 +9,7 @@ import { useImageUrl } from "@/lib/useImageUrl";
 function Thumb({ id, onRemove }: { id: string; onRemove: () => void }) {
   const url = useImageUrl(id);
   return (
-    <div className="relative h-24 w-24 overflow-hidden rounded-[4px] border border-line bg-paper">
+    <div className="relative h-24 w-24 overflow-hidden rounded-2xl border border-line bg-paper">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {url && <img src={url} alt="첨부 사진" className="h-full w-full object-cover" />}
       <button type="button" onClick={onRemove} aria-label="사진 지우기" className="absolute right-1 top-1 rounded-full bg-sheet/90 p-0.5 text-ink-soft hover:text-ink">
@@ -59,7 +59,7 @@ export function PhotosInput({ ids, onChange, onError }: { ids: string[]; onChang
       <button
         type="button"
         onClick={() => ref.current?.click()}
-        className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-[4px] border border-dashed border-line text-xs text-ink-soft hover:border-ink-soft hover:text-ink"
+        className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line text-xs text-ink-soft hover:border-ink-soft hover:text-ink"
       >
         <ImagePlus size={18} aria-hidden />
         사진 추가

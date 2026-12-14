@@ -79,7 +79,7 @@ export function CoverInput({ record, patch, onError, linkInputId }: Props) {
   return (
     <div className="flex gap-6">
       <div
-        className={`relative w-40 shrink-0 rounded-[5px] transition-shadow ${dragging ? "ring-2 ring-navy ring-offset-4 ring-offset-sheet" : ""}`}
+        className={`relative w-40 shrink-0 rounded-[28px] transition-shadow ${dragging ? "ring-2 ring-navy ring-offset-4 ring-offset-sheet" : ""}`}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -93,7 +93,7 @@ export function CoverInput({ record, patch, onError, linkInputId }: Props) {
       >
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={url} alt="표지" className="aspect-[3/4] w-full rounded-[4px] border border-line object-cover" />
+          <img src={url} alt="표지" className="aspect-[4/5] w-full rounded-2xl border border-line object-cover" />
         ) : (
           <AutoCover title={record.title} contentType={record.contentType} creator={record.creator} />
         )}

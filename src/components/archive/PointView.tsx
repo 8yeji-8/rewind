@@ -30,14 +30,14 @@ export function PointView({ records, type, onTypeChange, focusPoint }: Props) {
 
   return (
     <div>
-      <div className="mb-8 inline-flex rounded-[4px] border border-line bg-paper p-1">
+      <div className="mb-8 inline-flex rounded-2xl border border-line bg-paper p-1">
         {(["liked", "disliked"] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => onTypeChange(t)}
             aria-pressed={type === t}
-            className={`h-9 rounded-[3px] px-4 text-sm font-medium ${
+            className={`h-9 rounded-full px-4 text-sm font-medium ${
               type === t ? (t === "liked" ? "bg-navy text-sheet" : "bg-terracotta text-sheet") : "text-ink-soft hover:text-ink"
             }`}
           >
@@ -54,7 +54,7 @@ export function PointView({ records, type, onTypeChange, focusPoint }: Props) {
               key={g.key}
               id={`point-${g.key}`}
               title={
-                <span className={focusPoint === g.key ? "rounded-[2px] bg-note-yellow px-1" : ""}>
+                <span className={focusPoint === g.key ? "rounded bg-note-yellow px-1" : ""}>
                   {josa(g.key, "이", "가")} {type === "liked" ? "좋았던" : "아쉬웠던"} 기록
                 </span>
               }

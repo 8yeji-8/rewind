@@ -8,10 +8,10 @@ export function EmptyShelf() {
       <div className="mb-8 w-full max-w-xl">
         <div className="flex items-end justify-center gap-4 px-6">
           {[-3, 2, -1, 3, -2].map((r, i) => (
-            <div key={i} className="aspect-[3/4] w-20 rounded-[3px] border-2 border-dashed border-line" style={{ rotate: `${r}deg` }} />
+            <div key={i} className="aspect-[4/5] w-20 rounded-full border-2 border-dashed border-line" style={{ rotate: `${r}deg` }} />
           ))}
         </div>
-        <div className="mt-2 h-2 rounded-[2px] bg-line/70" />
+        <div className="mt-2 h-2 rounded-full bg-line/70" />
         <div className="mx-6 h-3 bg-gradient-to-b from-line/40 to-transparent" />
       </div>
       <p className="text-lg font-semibold">아직 진열장이 비어 있어요</p>

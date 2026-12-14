@@ -73,7 +73,7 @@ function DeepRecordStart() {
 
       <div className="flex flex-col gap-6 pb-28">
         {resuming && (
-          <div className="flex items-center gap-3 rounded-[4px] border border-dashed border-ink-soft/50 bg-sheet px-5 py-4">
+          <div className="flex items-center gap-3 rounded-2xl border border-dashed border-ink-soft/50 bg-sheet px-5 py-4">
             <MessageCircle size={18} className="text-navy" aria-hidden />
             <p className="mr-auto">이미 시작한 인터뷰가 있어요. 멈춘 질문부터 이어서 할 수 있어요.</p>
             <Button size="sm" onClick={() => router.push(`/record/deep/interview?id=${record.id}`)}>인터뷰 이어 하기</Button>
