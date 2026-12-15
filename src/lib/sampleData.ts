@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { db, deleteRecord } from "./db";
 import type { RewindRecord } from "./types";
 
 /**
@@ -132,6 +132,7 @@ export async function loadSamples() {
 
 export async function removeSamples() {
   const samples = await db.records.filter((r) => r.isSample === true).primaryKeys();
-  await db.records.bulkDelete(samples);
+  // 기록에 딸린 카드·연결·의외의 취향 등도 함께 지우도록 하나씩 지웁니다
+  for (const id of samples) await deleteRecord(id);
   return samples.length;
 }

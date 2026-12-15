@@ -47,6 +47,8 @@ export interface RewindRecord {
   freeSuggestions?: FreeSuggestions;
   /** 설정의 "샘플 기록 불러오기"로 만든 기록 (샘플 지우기 때 이것만 지웁니다) */
   isSample?: boolean;
+  /** 의외의 취향에 단 답 (2차) */
+  surpriseMemo?: { text: string; createdAt: string };
   createdAt: string;
   updatedAt: string;
 }
@@ -145,4 +147,100 @@ export interface FreeSuggestions {
   quotes: string[];
   /** 칩별 원문 근거. 키는 "liked:가사", "disliked:서사", "emotion:여운", "title" */
   evidence: Record<string, string>;
+}
+
+// ───────── 2차 데이터 구조 (2차 지시서 8장) ─────────
+
+export type IdeaOrigin =
+  | "improvement" // 분석 카드의 개선 아이디어 (자동 수집)
+  | "card_field" // 분석 카드의 다른 항목
+  | "thought_seed" // 생각 씨앗에 단 답
+  | "my_perspective" // 세상의 평가 vs 나의 평가의 "나만의 관점"
+  | "surprise_answer" // 의외의 취향에 단 답
+  | "ai_combo" // AI 조합
+  | "manual"; // 직접 작성
+
+export type IdeaStatus = "seed" | "growing" | "done" | "archived";
+
+/** 아이디어 서랍의 카드 한 장 */
+export interface Idea {
+  id: string;
+  title?: string;
+  /** 사용자 원문 그대로 (AI 조합 저장 시는 AI 제안 문장) */
+  content: string;
+  origin: IdeaOrigin;
+  /** AI 조합이면 true → "AI 제안" 라벨 */
+  isAiGenerated: boolean;
+  /** 개선 아이디어 자동 수집 */
+  autoCollected?: boolean;
+  /** 카드 항목에서 넣었을 때 어떤 항목인지 (예: "my_interpretation"). 같은 내용이 두 번 들어가지 않게 씁니다 */
+  sourceField?: string;
+  sourceRecordIds: string[];
+  /** AI 조합의 재료 카드 */
+  sourceIdeaIds?: string[];
+  points: string[];
+  contentTypes: string[];
+  status: IdeaStatus;
+  memos: { text: string; createdAt: string }[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type RecordLinkType = "same_point" | "character" | "narrative" | "emotion" | "mood" | "same_dislike" | "idea";
+
+/** 작품 연결 (양방향: recordAId 와 recordBId 어느 쪽에서도 찾음) */
+export interface RecordLink {
+  id: string;
+  recordAId: string;
+  recordBId: string;
+  linkType: RecordLinkType;
+  /** 화면에 보여 줄 한 문장 */
+  reason: string;
+  /** 사용자 말 일부 */
+  evidence: { recordId: string; source: string; excerpt: string }[];
+  feedback?: "agree" | "disagree";
+  createdAt: string;
+}
+
+export interface SurpriseInsight {
+  id: string;
+  recordId: string;
+  criterion: "low_overlap_high_rating" | "disliked_became_liked" | "rare_type_high_rating";
+  question: string;
+  usualTendency: { label: string; evidenceRecordIds: string[] }[];
+  status: "active" | "answered" | "not_surprising" | "later";
+  answer?: string;
+  answeredAt?: string;
+  /** "나중에 볼게요": 분석된 기록 수가 이 값이 되면 다시 후보로 */
+  laterUntilRecordCount?: number;
+  createdAt: string;
+}
+
+export interface WorldView {
+  recordId: string;
+  confirmedTitle: string;
+  confirmedCreator?: string;
+  confirmedYear?: string;
+  publicKeywords: string[];
+  criticKeywords: string[];
+  /** AI 자체 요약, 원문 인용 금지 */
+  backgroundSummary: string;
+  sources: { title: string; url: string }[];
+  confidence: "high" | "low";
+  comparison: {
+    overlap: { text: string; evidence: string[] }[];
+    onlyWorld: string[];
+    onlyMe: { text: string; evidence: string[] }[];
+    myPerspective: { text: string; evidence: string[] };
+  };
+  fetchedAt: string;
+}
+
+export interface MonthlyWrapped {
+  /** '2026-11' */
+  monthKey: string;
+  keyword?: { word: string; sentence: string; evidenceRecordIds: string[] };
+  chosenLine?: { recordId: string; quoteId?: string; text: string };
+  generatedAt: string;
+  recordCountAtGeneration: number;
 }
