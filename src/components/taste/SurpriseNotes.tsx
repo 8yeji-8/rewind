@@ -34,7 +34,7 @@ function SurprisePanel({ insight, record, byId, onClose }: { insight: SurpriseIn
   const answered = insight.status === "answered";
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-[24px] bg-orange px-5 pb-5 pt-4">
+      <div className="rounded-[24px] bg-lilac px-5 pb-5 pt-4">
         <Label />
         <p className="mt-3 text-lg font-extrabold leading-snug tracking-[-0.02em]">{insight.question}</p>
         {insight.questionBy === "template" && <p className="mt-2 text-[11px] font-semibold opacity-75">AI 없이 기록을 세어 만든 질문이에요</p>}
@@ -163,7 +163,7 @@ export function SurpriseNotes({ all }: { all: RewindRecord[] }) {
                 key={i.id}
                 type="button"
                 onClick={() => setOpenId(i.id)}
-                className="flex w-[300px] gap-3.5 rounded-[24px] bg-orange p-4 text-left shadow-[0_18px_30px_-18px_rgba(0,0,0,0.55)] transition-transform hover:-translate-y-1"
+                className="flex w-[300px] gap-3.5 rounded-[24px] bg-lilac p-4 text-left shadow-[0_18px_30px_-18px_rgba(0,0,0,0.55)] transition-transform hover:-translate-y-1"
                 style={{ rotate: `${ROTATE[k % ROTATE.length]}deg` }}
               >
                 <span className="w-14 shrink-0">
