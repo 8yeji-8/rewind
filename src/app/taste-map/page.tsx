@@ -6,6 +6,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { RefreshCw } from "lucide-react";
 import { Button, IndexTabs, PageHeader } from "@/components/ui";
 import { inputClass } from "@/components/record/Field";
+import { SurpriseNotes } from "@/components/taste/SurpriseNotes";
 import { hashText } from "@/lib/card";
 import { CONTENT_TYPES } from "@/lib/constants";
 import { db } from "@/lib/db";
@@ -250,6 +251,10 @@ export default function TasteMapPage() {
       />
 
       <IndexTabs tabs={PERIODS} value={period} onChange={(v) => setPeriod(v as Period)}>
+        {/* 의외의 취향 쪽지: 기간·종류 필터와 상관없이 전체 기록으로 찾아요 */}
+        <div className="mb-6">
+          <SurpriseNotes all={all} />
+        </div>
         {empty ? (
           <div className="flex h-[280px] items-center justify-center rounded-[36px] bg-sheet text-center text-[15px] font-medium text-ink-soft">
             기록이 {MAP_MIN_RECORDS}개 이상이면 지도가 그려져요.

@@ -275,6 +275,11 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
                   </div>
                 </Item>
               )}
+              {record.surpriseMemo && (
+                <Item label={`의외의 취향 메모 · ${new Date(record.surpriseMemo.createdAt).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })}`}>
+                  <p className="whitespace-pre-wrap leading-relaxed">{record.surpriseMemo.text}</p>
+                </Item>
+              )}
               {answeredTurns.length > 0 && (
                 <Item label="AI 인터뷰">
                   <InterviewLog turns={answeredTurns} />

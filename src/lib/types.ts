@@ -210,6 +210,10 @@ export interface SurpriseInsight {
   criterion: "low_overlap_high_rating" | "disliked_became_liked" | "rare_type_high_rating";
   question: string;
   usualTendency: { label: string; evidenceRecordIds: string[] }[];
+  /** 이 기록의 해당 부분 (포인트, 감정, 종류 등) */
+  focus?: string[];
+  /** 질문 문장을 누가 만들었는지: AI / 기준별 고정 문장 */
+  questionBy?: "ai" | "template";
   status: "active" | "answered" | "not_surprising" | "later";
   answer?: string;
   answeredAt?: string;
