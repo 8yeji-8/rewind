@@ -96,6 +96,8 @@ export interface AnalysisCard {
   generatedBy?: "ai" | "basic";
   /** 카드를 만들 때 쓴 내용의 요약값. 내용이 바뀌면 다시 만듦 */
   basis?: string;
+  /** 아이디어 서랍에 이미 자동으로 넣은 개선 아이디어 문장 (2차) */
+  collectedIdeas?: string[];
 }
 
 export interface Folder {

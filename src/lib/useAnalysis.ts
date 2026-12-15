@@ -14,6 +14,7 @@ import {
   unansweredQuestions,
 } from "./card";
 import { db, saveRecord } from "./db";
+import { collectImprovementIdeas } from "./ideas";
 import { answerToText } from "./interview";
 import type { AnalysisCard, CardField, FreeSuggestions, InterviewTurn, RewindRecord } from "./types";
 
@@ -82,7 +83,10 @@ export function useAnalysis(record: RewindRecord | undefined | null, turns: Inte
         setCardState("error");
         return;
       }
-      await db.cards.put(mergeCard(prev, next));
+      const merged = mergeCard(prev, next);
+      // 개선 아이디어는 아이디어 서랍에 자동으로 들어가요
+      const latest = (await db.records.get(record.id)) ?? record;
+      await db.cards.put(await collectImprovementIdeas(latest, { ...merged, collectedIdeas: prev?.collectedIdeas }));
       setCardState("idle");
     },
     [record, turns],

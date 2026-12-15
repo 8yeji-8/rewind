@@ -9,6 +9,7 @@ const NAV = [
   { href: "/", label: "홈" },
   { href: "/archive", label: "아카이브" },
   { href: "/taste-map", label: "취향 지도" },
+  { href: "/ideas", label: "아이디어 서랍" },
   { href: "/settings", label: "설정" },
 ];
 

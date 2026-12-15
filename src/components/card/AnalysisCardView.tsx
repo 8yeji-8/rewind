@@ -7,6 +7,7 @@ import { inputClass, textareaClass } from "@/components/record/Field";
 import { CARD_KEYS, describeSource, type CardKey } from "@/lib/card";
 import { noteColorOfPoint } from "@/lib/constants";
 import { db } from "@/lib/db";
+import { DrawerButton } from "@/components/ideas/DrawerButton";
 import type { AnalysisCard, CardField, InterviewTurn, RewindRecord } from "@/lib/types";
 
 type Props = {
@@ -31,6 +32,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 /** 카드 문장 하나: 근거 아이콘, 추정 표시 */
 function FieldLine({ field, record, turns, onHighlight, big }: { field: CardField; record: RewindRecord; turns: InterviewTurn[]; onHighlight: (s: string) => void; big?: boolean }) {
+  const isImprovement = field.key === "improvement_idea";
   const [open, setOpen] = useState(false);
   const sources = field.source.map((s) => describeSource(s, record, turns)).filter((s): s is NonNullable<typeof s> => !!s);
   return (
@@ -55,6 +57,7 @@ function FieldLine({ field, record, turns, onHighlight, big }: { field: CardFiel
             <FileSearch size={15} aria-hidden />
           </button>
         )}
+        <DrawerButton record={record} origin={isImprovement ? "improvement" : "card_field"} content={field.value} sourceField={field.key} className="mt-0.5" />
       </div>
       {open && (
         <ul className="mt-2 flex flex-col gap-2 rounded-2xl bg-paper px-3 py-2.5 text-sm">
@@ -177,13 +180,13 @@ export function AnalysisCardView({ record, turns, card, aiReady, working, onRege
         )}
       </dl>
 
-      {card.thoughtSeed && <ThoughtSeed card={card} />}
+      {card.thoughtSeed && <ThoughtSeed card={card} record={record} />}
     </section>
   );
 }
 
 /** 생각 씨앗: 카드에서 바로 답하면 "나중에 덧붙인 생각"으로 날짜와 함께 남음 */
-function ThoughtSeed({ card }: { card: AnalysisCard }) {
+function ThoughtSeed({ card, record }: { card: AnalysisCard; record: RewindRecord }) {
   const seed = card.thoughtSeed!;
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
@@ -205,6 +208,7 @@ function ThoughtSeed({ card }: { card: AnalysisCard }) {
             나중에 덧붙인 생각 · {new Date(seed.answeredAt!).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })}
           </p>
           <p className="mt-1 whitespace-pre-wrap">{seed.answer}</p>
+          <DrawerButton record={record} origin="thought_seed" content={seed.answer} className="mt-2" />
         </div>
       ) : open ? (
         <div className="mt-3">
