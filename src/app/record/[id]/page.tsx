@@ -16,6 +16,7 @@ import { useImageUrl } from "@/lib/useImageUrl";
 import { useAnalysis } from "@/lib/useAnalysis";
 import { fetchAiStatus } from "@/lib/interviewClient";
 import { AnalysisCardView } from "@/components/card/AnalysisCardView";
+import { RelatedRecords } from "@/components/card/RelatedRecords";
 import { FreeSuggestions } from "@/components/card/FreeSuggestions";
 import { RefreshCw } from "lucide-react";
 import type { InterviewTurn, RewindRecord } from "@/lib/types";
@@ -242,6 +243,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
             <div className="mb-8">
               <AnalysisCardView record={record} turns={turns} card={card} aiReady={aiReady} working={cardState === "working"} onRegenerate={() => generateCard(true)} onHighlight={showInText} />
               {cardState === "error" && <p className="mt-2 text-sm text-terracotta">카드를 다시 만들지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
+              <RelatedRecords record={record} aiReady={aiReady} />
             </div>
           ) : cardState === "working" ? (
             <p className="mb-8 rounded-[28px] border border-dashed border-line px-6 py-5 text-ink-soft" role="status">분석 카드를 만들고 있어요…</p>
@@ -365,6 +367,9 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               <p className="text-ink-soft">아직 이름만 남긴 기록이에요. 떠오르는 게 있으면 언제든 덧붙여 주세요.</p>
             )}
           </section>
+
+          {/* 카드가 없는 기록(1분 기록 등)은 기록 아래에 이어지는 기록을 보여 줘요 */}
+          {!card && cardState !== "working" && record.status === "done" && !record.noAnalysis && <RelatedRecords record={record} aiReady={aiReady} />}
 
           {record.status === "done" && canAskMore && (
             <div className="mt-10 flex flex-col items-center gap-2">

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui";
 import { inputClass } from "@/components/record/Field";
 import { NOTE_COLORS, noteColorOfPoint } from "@/lib/constants";
 import { newId, saveRecord } from "@/lib/db";
+import { findLinks } from "@/lib/links";
 import { josa } from "@/lib/josa";
 import type { RewindRecord } from "@/lib/types";
 
@@ -53,8 +54,12 @@ export function FreeSuggestions({ record, working, failed, onRetry, onHighlight 
   const update = (p: Partial<RewindRecord>) => saveRecord({ ...record, ...p });
   const setSug = (p: Partial<NonNullable<RewindRecord["freeSuggestions"]>>) => s && update({ freeSuggestions: { ...s, ...p } });
 
-  const confirmPoint = (point: string, type: "liked" | "disliked") =>
-    update({ points: record.points.map((p) => (p.point === point && p.type === type ? { ...p, confirmed: true } : p)) });
+  const confirmPoint = async (point: string, type: "liked" | "disliked") => {
+    const points = record.points.map((p) => (p.point === point && p.type === type ? { ...p, confirmed: true } : p));
+    await update({ points });
+    // 제안 포인트 칩을 모두 확인하면 이어지는 기록도 찾아요 (하루 횟수를 아끼려고 마지막 칩에서 한 번만)
+    if (!points.some((p) => !p.confirmed)) void findLinks(record.id);
+  };
   const removePoint = (point: string, type: "liked" | "disliked") =>
     update({ points: record.points.filter((p) => !(p.point === point && p.type === type && !p.confirmed)) });
 

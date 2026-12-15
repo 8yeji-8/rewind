@@ -15,6 +15,7 @@ import {
 } from "./card";
 import { db, saveRecord } from "./db";
 import { collectImprovementIdeas } from "./ideas";
+import { findLinks } from "./links";
 import { answerToText } from "./interview";
 import type { AnalysisCard, CardField, FreeSuggestions, InterviewTurn, RewindRecord } from "./types";
 
@@ -88,6 +89,8 @@ export function useAnalysis(record: RewindRecord | undefined | null, turns: Inte
       const latest = (await db.records.get(record.id)) ?? record;
       await db.cards.put(await collectImprovementIdeas(latest, { ...merged, collectedIdeas: prev?.collectedIdeas }));
       setCardState("idle");
+      // 카드가 만들어지면 이어지는 기록도 찾아요 (조용히, 실패해도 그대로)
+      void findLinks(record.id);
     },
     [record, turns],
   );
