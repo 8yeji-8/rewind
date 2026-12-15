@@ -64,7 +64,7 @@ function Constellation({ sentences, byId }: { sentences: Sentence[]; byId: Map<s
   const bg = shown.map((_, i) => `radial-gradient(circle at ${FIELDS[i].x}% ${FIELDS[i].y}%, ${FIELDS[i].c1} 0, ${FIELDS[i].c2} 12%, rgba(255,255,255,0) 30%)`).join(", ");
 
   return (
-    <div className="relative h-[640px] overflow-hidden rounded-[36px] bg-sheet" style={{ backgroundImage: bg }} aria-label="취향 별자리 지도">
+    <div className="relative h-[580px] overflow-hidden rounded-[32px] bg-sheet" style={{ backgroundImage: bg }} aria-label="취향 별자리 지도">
       {/* 아주 옅은 그레인 */}
       <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.16] mix-blend-multiply">
         <filter id="tm-grain"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" /><feColorMatrix type="saturate" values="0" /></filter>
@@ -86,9 +86,9 @@ function Constellation({ sentences, byId }: { sentences: Sentence[]; byId: Map<s
         )}
       </svg>
       {groups.map(({ s, f }, i) => (
-        <div key={i} className="absolute w-[300px] -translate-x-1/2 -translate-y-1/2" style={{ left: `${f.x}%`, top: `${f.y}%` }}>
+        <div key={i} className="absolute w-[250px] -translate-x-1/2 -translate-y-1/2" style={{ left: `${f.x}%`, top: `${f.y}%` }}>
           <span className="inline-flex h-[26px] items-center rounded-full bg-ink px-2.5 text-xs font-bold text-sheet">기록 {s.evidenceRecordIds.length}개</span>
-          <p className="mt-2.5 text-[24px] font-black leading-[1.18] tracking-[-0.04em]">{s.text}</p>
+          <p className="mt-2 text-[18px] font-black leading-[1.25] tracking-[-0.035em]">{s.text}</p>
         </div>
       ))}
       {[...pos.entries()].map(([id, p]) => {
@@ -116,14 +116,14 @@ function PointList({ title, stats, type }: { title: string; stats: PointStat[]; 
         <ul className="mt-3">
           {stats.slice(0, 8).map((s) => (
             <li key={s.point} className="border-t border-ink/10 first:border-t-0">
-              <Link href={`/archive?view=point&point=${encodeURIComponent(s.point)}&type=${type}`} className="flex items-baseline justify-between gap-4 py-3 hover:underline">
+              <Link href={`/archive?view=point&point=${encodeURIComponent(s.point)}&type=${type}`} className="flex items-baseline justify-between gap-4 py-2.5 hover:underline">
                 <span className="min-w-0">
-                  <span className="text-[17px] font-extrabold">{s.point}</span>
+                  <span className="text-[15px] font-extrabold">{s.point}</span>
                   {type === "disliked" && s.reasons.length > 0 && (
                     <span className="ml-2 text-xs font-semibold text-ink-soft">{s.reasons.slice(0, 2).map((x) => x.reason).join(", ")}</span>
                   )}
                 </span>
-                <span className="shrink-0 font-[family-name:var(--font-num)] text-xl font-black">{s.count}번</span>
+                <span className="shrink-0 font-[family-name:var(--font-num)] text-lg font-black">{s.count}번</span>
               </Link>
             </li>
           ))}
