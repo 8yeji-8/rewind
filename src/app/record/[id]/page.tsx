@@ -11,7 +11,7 @@ import { inputClass } from "@/components/record/Field";
 import { MODE_LABELS, editHref, recordHref } from "@/lib/archive";
 import { createFolder, db, deleteRecord, saveRecord, setRecordInFolder } from "@/lib/db";
 import { answerToText, planSlots } from "@/lib/interview";
-import { WATCH_STATUSES, noteColorOfPoint } from "@/lib/constants";
+import { noteColorOfPoint, watchLabel } from "@/lib/constants";
 import { useImageUrl } from "@/lib/useImageUrl";
 import { useAnalysis } from "@/lib/useAnalysis";
 import { fetchAiStatus } from "@/lib/interviewClient";
@@ -157,7 +157,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
 
   const liked = record.points.filter((p) => p.type === "liked");
   const disliked = record.points.filter((p) => p.type === "disliked");
-  const watch = WATCH_STATUSES.find((s) => s.value === record.watchStatus)?.label;
+  const watch = watchLabel(record.contentType, record.watchStatus);
   const quotes = record.quotes.filter((q) => q.text.trim());
   const myFolders = (folders ?? []).filter((f) => record.folderIds.includes(f.id));
   const edit = record.status === "draft" ? recordHref(record) : editHref(record);

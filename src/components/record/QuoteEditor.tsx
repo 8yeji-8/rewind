@@ -5,6 +5,7 @@ import { Button } from "@/components/ui";
 import { QUOTE_KINDS } from "@/lib/constants";
 import { newId } from "@/lib/db";
 import type { Quote } from "@/lib/types";
+import { AutoTextarea } from "./AutoTextarea";
 import { inputClass, textareaClass } from "./Field";
 
 /** 인용 메모 여러 개: 인용 내용, 종류, 위치, 왜 남았는지 */
@@ -49,11 +50,13 @@ export function QuoteEditor({ quotes, onChange }: { quotes: Quote[]; onChange: (
               className={`${inputClass} h-9 w-60`}
             />
           </div>
-          <input
+          <AutoTextarea
+            singleLine
             value={q.note ?? ""}
-            onChange={(e) => update(q.id, { note: e.target.value || undefined })}
+            onChange={(v) => update(q.id, { note: v || undefined })}
             placeholder="왜 남았는지 한 줄 (선택)"
-            className={`${inputClass} mt-2 h-9`}
+            aria-label="왜 남았는지"
+            className="mt-2 !py-2"
           />
         </div>
       ))}

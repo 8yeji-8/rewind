@@ -146,6 +146,48 @@ export const WATCH_STATUSES = [
   { value: "dropped", label: "하차" },
 ] as const;
 
+/**
+ * 콘텐츠 종류마다 맞는 감상 상태와 이름.
+ * 전시·공연·팝업처럼 다녀오는 것은 "가고 싶음 / 다녀옴"만, 광고·밈처럼 스쳐 보는 것은 "보고 싶음 / 봤음"만 보여 줘요.
+ * (저장하는 값은 wish / watching / done / dropped 그대로라 예전 기록도 그대로 읽혀요)
+ */
+type WatchValue = (typeof WATCH_STATUSES)[number]["value"];
+const WATCH_SETS: { types: string[]; options: { value: WatchValue; label: string }[] }[] = [
+  {
+    types: ["책", "웹소설", "웹툰"],
+    options: [{ value: "wish", label: "읽고 싶음" }, { value: "watching", label: "읽는 중" }, { value: "done", label: "다 읽음" }, { value: "dropped", label: "하차" }],
+  },
+  {
+    types: ["음악", "앨범"],
+    options: [{ value: "wish", label: "듣고 싶음" }, { value: "done", label: "들어 봄" }],
+  },
+  {
+    types: ["게임"],
+    options: [{ value: "wish", label: "해 보고 싶음" }, { value: "watching", label: "하는 중" }, { value: "done", label: "끝냄" }, { value: "dropped", label: "그만둠" }],
+  },
+  {
+    types: ["공연", "전시", "팝업스토어"],
+    options: [{ value: "wish", label: "가고 싶음" }, { value: "done", label: "다녀옴" }],
+  },
+  {
+    types: ["SNS·밈", "광고", "마케팅", "디자인", "기타"],
+    options: [{ value: "wish", label: "보고 싶음" }, { value: "done", label: "봤음" }],
+  },
+];
+const WATCH_DEFAULT: { value: WatchValue; label: string }[] = [
+  { value: "wish", label: "보고 싶음" }, { value: "watching", label: "보는 중" }, { value: "done", label: "다 봄" }, { value: "dropped", label: "하차" },
+];
+
+/** 이 종류에서 고를 수 있는 감상 상태 (영화·드라마·예능·유튜브와 직접 입력한 종류는 기본) */
+export function watchOptions(type?: string) {
+  return WATCH_SETS.find((s) => s.types.includes(type ?? ""))?.options ?? WATCH_DEFAULT;
+}
+
+/** 기록에 보여 줄 감상 상태 이름 (종류에 없는 값이면 기본 이름) */
+export function watchLabel(type: string | undefined, value: string) {
+  return watchOptions(type).find((o) => o.value === value)?.label ?? WATCH_STATUSES.find((s) => s.value === value)?.label;
+}
+
 export const QUOTE_KINDS = ["문장", "가사", "대사", "기타"] as const;
 
 /** 링크 주소로 콘텐츠 종류 추정 */

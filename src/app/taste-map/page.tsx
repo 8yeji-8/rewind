@@ -40,32 +40,85 @@ const FIELDS = [
 
 type Sentence = TasteSentenceCache["sentences"][number];
 
-/** 별자리 지도: 경향마다 색이 번지고, 그 경향을 만든 기록이 점으로 찍혀 얇은 선으로 이어져요 */
+const MAP_H = 580;
+/** 선이 글자 위를 지나가도 읽히도록 옅은 흰 테두리 */
+const HALO = "0 0 4px rgba(255,255,255,0.85), 0 0 1px rgba(255,255,255,0.9)";
+const BOX_W = 250;
+
+type Rect = { x: number; y: number; w: number; h: number };
+const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** 경향 문장 상자의 대략적인 크기 (px). 18px 굵은 글씨 한 글자 ≈ 17px */
+function sentenceRect(text: string, cx: number, cy: number): Rect {
+  const lines = Math.max(1, Math.ceil((text.length * 17) / BOX_W));
+  const h = 34 + lines * 23;
+  return { x: cx - BOX_W / 2 - 10, y: cy - h / 2 - 8, w: BOX_W + 20, h: h + 16 };
+}
+
+/** 별자리 지도: 경향마다 색이 번지고, 그 경향을 만든 기록이 점으로 찍혀 얇은 선으로 이어져요.
+ *  기록 이름이 문장이나 다른 이름과 겹치지 않도록 빈자리를 찾아 점을 놓아요. */
 function Constellation({ sentences, byId }: { sentences: Sentence[]; byId: Map<string, RewindRecord> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(1100);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth || 1100));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const shown = sentences.slice(0, FIELDS.length);
-  const pos = new Map<string, { x: number; y: number }>();
+  const pos = new Map<string, { x: number; y: number; left: boolean }>();
+  // 이미 차지한 자리: 문장 상자, 놓은 점과 이름
+  const taken: Rect[] = shown.map((s, i) => sentenceRect(s.text, (FIELDS[i].x / 100) * W, (FIELDS[i].y / 100) * MAP_H));
+  const labelRect = (px: number, py: number, title: string, left: boolean): Rect => {
+    const lw = Math.min(220, title.length * 12.5 + 8);
+    return { x: left ? px - 12 - lw : px - 8, y: py - 12, w: lw + 20, h: 24 };
+  };
   const groups = shown.map((s, i) => {
     const f = FIELDS[i];
     const ids = s.evidenceRecordIds.filter((id) => byId.has(id));
     const pts = ids.map((id, k) => {
       if (!pos.has(id)) {
-        const a = (k / Math.max(ids.length, 1)) * Math.PI * 2 + seeded(id) * 0.9 + i;
-        const r = 0.85 + seeded(id, 1) * 0.3;
-        pos.set(id, {
-          x: Math.min(95, Math.max(5, f.x + Math.cos(a) * 19 * r)),
-          y: Math.min(93, Math.max(7, f.y + Math.sin(a) * 27 * r)),
-        });
+        const title = byId.get(id)!.title;
+        const a0 = (k / Math.max(ids.length, 1)) * Math.PI * 2 + seeded(id) * 0.9 + i;
+        let best: { x: number; y: number; left: boolean } | null = null;
+        // 각도·거리를 조금씩 바꿔 가며 겹치지 않는 첫 자리를 찾아요
+        search: for (const rm of [1, 1.2, 0.85, 1.4, 0.7, 1.6]) {
+          for (let step = 0; step < 24; step++) {
+            const a = a0 + (step % 2 ? 1 : -1) * Math.ceil(step / 2) * (Math.PI / 12);
+            const r = (0.85 + seeded(id, 1) * 0.3) * rm;
+            const x = Math.min(94, Math.max(4, f.x + Math.cos(a) * 19 * r));
+            const y = Math.min(94, Math.max(5, f.y + Math.sin(a) * 27 * r));
+            const px = (x / 100) * W;
+            const py = (y / 100) * MAP_H;
+            for (const left of [false, true]) {
+              const rect = labelRect(px, py, title, left);
+              if (rect.x < 8 || rect.x + rect.w > W - 8) continue;
+              if (taken.some((t) => hit(t, rect))) continue;
+              best = { x, y, left };
+              taken.push(rect);
+              break search;
+            }
+          }
+        }
+        if (!best) {
+          const x = Math.min(94, Math.max(4, f.x + Math.cos(a0) * 19));
+          const y = Math.min(94, Math.max(5, f.y + Math.sin(a0) * 27));
+          best = { x, y, left: x > 70 };
+        }
+        pos.set(id, best);
       }
       return { id, ...pos.get(id)! };
     });
-    // 점을 각도 순서로 이어서 별자리 모양 선 만들기
+  // 점을 각도 순서로 이어서 별자리 모양 선 만들기
     const ordered = [...pts].sort((a, b) => Math.atan2(a.y - f.y, a.x - f.x) - Math.atan2(b.y - f.y, b.x - f.x));
     return { s, f, ordered };
   });
   const bg = shown.map((_, i) => `radial-gradient(circle at ${FIELDS[i].x}% ${FIELDS[i].y}%, ${FIELDS[i].c1} 0, ${FIELDS[i].c2} 12%, rgba(255,255,255,0) 30%)`).join(", ");
 
   return (
-    <div className="relative h-[580px] overflow-hidden rounded-[32px] bg-sheet" style={{ backgroundImage: bg }} aria-label="취향 별자리 지도">
+    <div ref={ref} className="relative overflow-hidden rounded-[32px] bg-sheet" style={{ backgroundImage: bg, height: MAP_H }} aria-label="취향 별자리 지도">
       {/* 아주 옅은 그레인 */}
       <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.16] mix-blend-multiply">
         <filter id="tm-grain"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" /><feColorMatrix type="saturate" values="0" /></filter>
@@ -89,18 +142,25 @@ function Constellation({ sentences, byId }: { sentences: Sentence[]; byId: Map<s
       {groups.map(({ s, f }, i) => (
         <div key={i} className="absolute w-[250px] -translate-x-1/2 -translate-y-1/2" style={{ left: `${f.x}%`, top: `${f.y}%` }}>
           <span className="inline-flex h-[26px] items-center rounded-full bg-ink px-2.5 text-xs font-bold text-sheet">기록 {s.evidenceRecordIds.length}개</span>
-          <p className="mt-2 text-[18px] font-black leading-[1.25] tracking-[-0.035em]">{s.text}</p>
+          <p className="mt-2 text-[18px] font-black leading-[1.25] tracking-[-0.035em]" style={{ textShadow: HALO }}>{s.text}</p>
         </div>
       ))}
       {[...pos.entries()].map(([id, p]) => {
         const r = byId.get(id)!;
         return (
-          <Link key={id} href={`/record/${id}`} className="group absolute flex -translate-x-[7px] -translate-y-1/2 items-center gap-2" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
-            <span className="relative flex size-3.5 items-center justify-center">
+          <Link
+            key={id}
+            href={`/record/${id}`}
+            className={`group absolute flex -translate-y-1/2 items-center gap-2 ${p.left ? "flex-row-reverse" : ""}`}
+            style={p.left ? { right: `calc(${100 - p.x}% - 7px)`, top: `${p.y}%` } : { left: `calc(${p.x}% - 7px)`, top: `${p.y}%` }}
+          >
+            <span className="relative flex size-3.5 shrink-0 items-center justify-center">
               <span className="absolute inset-0 rounded-full border border-ink/25 transition-transform group-hover:scale-150" />
               <span className="size-2 rounded-full bg-ink" />
             </span>
-            <span className="whitespace-nowrap text-[12.5px] font-bold group-hover:underline">{r.title}</span>
+            <span className="max-w-[220px] truncate whitespace-nowrap text-[12.5px] font-bold group-hover:underline" style={{ textShadow: HALO }}>
+              {r.title}
+            </span>
           </Link>
         );
       })}

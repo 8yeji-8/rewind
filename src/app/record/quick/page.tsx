@@ -6,9 +6,10 @@ import { ChevronDown, HelpCircle, Save } from "lucide-react";
 import { Button, Card, DirectionSelector, PageHeader } from "@/components/ui";
 import { ChipSelect } from "@/components/record/ChipSelect";
 import { ContentInfoSection } from "@/components/record/ContentInfoSection";
-import { Field, inputClass } from "@/components/record/Field";
+import { Field } from "@/components/record/Field";
 import { PointPicker } from "@/components/record/PointPicker";
 import { QuoteEditor } from "@/components/record/QuoteEditor";
+import { AutoTextarea } from "@/components/record/AutoTextarea";
 import { RatingInput } from "@/components/record/RatingInput";
 import { RecommendedDirections } from "@/components/record/RecommendedDirections";
 import { SentenceStarters } from "@/components/record/SentenceStarters";
@@ -33,7 +34,7 @@ function QuickRecordEditor() {
   const [saving, setSaving] = useState(false);
   const [helperOpen, setHelperOpen] = useState(false);
   const [feelingOnly, setFeelingOnly] = useState(false);
-  const oneLinerRef = useRef<HTMLInputElement>(null);
+  const oneLinerRef = useRef<HTMLTextAreaElement>(null);
   const emotionRef = useRef<HTMLDivElement>(null);
 
   if (notFound) {
@@ -168,12 +169,13 @@ function QuickRecordEditor() {
         </Card>
 
         <Card title="한 줄 평" action={<span className="text-xs text-ink-soft">선택</span>}>
-          <input
+          <AutoTextarea
             ref={oneLinerRef}
+            singleLine
             value={record.oneLiner ?? ""}
-            onChange={(e) => update({ oneLiner: e.target.value || undefined })}
+            onChange={(v) => update({ oneLiner: v || undefined })}
             placeholder="지금 떠오르는 한 문장을 적어 주세요"
-            className={inputClass}
+            aria-label="한 줄 평"
           />
         </Card>
 

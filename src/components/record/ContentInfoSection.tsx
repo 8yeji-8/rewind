@@ -1,6 +1,6 @@
 "use client";
 
-import { CONTENT_TYPES, WATCH_STATUSES } from "@/lib/constants";
+import { CONTENT_TYPES, watchOptions } from "@/lib/constants";
 import type { RewindRecord, WatchStatus } from "@/lib/types";
 import { ChipSelect } from "./ChipSelect";
 import { CoverInput } from "./CoverInput";
@@ -38,7 +38,11 @@ export function ContentInfoSection({ record, patch, onError, hideTitle, hidePhot
         <ChipSelect
           options={[...CONTENT_TYPES]}
           selected={record.contentType ? [record.contentType] : []}
-          onChange={(s) => patch({ contentType: s[0] })}
+          onChange={(s) => {
+            // 새 종류에 없는 감상 상태(예: 전시의 "하차")면 다녀옴·봤음 쪽으로 맞춰요
+            const allowed = watchOptions(s[0]).some((o) => o.value === record.watchStatus);
+            patch(allowed ? { contentType: s[0] } : { contentType: s[0], watchStatus: "done", droppedAt: undefined });
+          }}
           single
           customKind="contentType"
         />
@@ -61,7 +65,7 @@ export function ContentInfoSection({ record, patch, onError, hideTitle, hidePhot
       <Field label="감상 상태">
         <div className="flex flex-wrap items-center gap-3">
           <div className="inline-flex rounded-full border border-line bg-sheet p-0.5">
-            {WATCH_STATUSES.map((s) => (
+            {watchOptions(record.contentType).map((s) => (
               <button
                 key={s.value}
                 type="button"
