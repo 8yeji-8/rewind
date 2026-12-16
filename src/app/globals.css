@@ -52,6 +52,8 @@ body {
   background-color: var(--color-paper);
   -webkit-font-smoothing: antialiased;
   word-break: keep-all;
+  /* 띄어쓰기 없는 긴 제목(예: 빵충사육준수사항, DREAMAFTERDREAM)은 칸 끝에서 줄을 바꿔 잘리거나 겹치지 않게 */
+  overflow-wrap: anywhere;
 }
 
 :focus-visible {

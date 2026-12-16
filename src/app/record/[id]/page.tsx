@@ -203,32 +203,30 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
         </div>
 
         <div className="min-w-0">
-          <div className="mb-6 flex items-start gap-4">
-            <div className="mr-auto min-w-0">
-              <h1 className="break-keep text-3xl font-bold tracking-tight">{record.title || "제목 없음"}</h1>
-              {record.rating ? (
-                <p className="mt-2 flex items-center gap-1 text-[15px]">
-                  <Star size={17} className="fill-olive text-olive" aria-hidden /> {record.rating.toFixed(1)}
-                </p>
-              ) : null}
-            </div>
-            {/* 상단 메뉴 */}
-            <div className="flex shrink-0 gap-1">
-              <ButtonLink href={edit} variant="ghost" size="sm" icon={<Pencil size={15} aria-hidden />}>
-                {record.status === "draft" ? "이어서 쓰기" : "수정"}
-              </ButtonLink>
-              {card && record.status === "done" && canAskMore && (
-                <Button variant="ghost" size="sm" onClick={startInterview} icon={<MessageCircle size={15} aria-hidden />}>
-                  AI 질문 이어서 받기
-                </Button>
-              )}
-              <Button variant="ghost" size="sm" onClick={() => setDialog("folder")} icon={<FolderPlus size={15} aria-hidden />}>
-                폴더에 넣기
+          {/* 상단 메뉴: 제목 위 한 줄에 두어서, 긴 제목도 넓게 쓰고 버튼과 겹치지 않아요 */}
+          <div className="-mt-2 mb-3 flex flex-wrap justify-end gap-1">
+            <ButtonLink href={edit} variant="ghost" size="sm" icon={<Pencil size={15} aria-hidden />}>
+              {record.status === "draft" ? "이어서 쓰기" : "수정"}
+            </ButtonLink>
+            {card && record.status === "done" && canAskMore && (
+              <Button variant="ghost" size="sm" onClick={startInterview} icon={<MessageCircle size={15} aria-hidden />}>
+                AI 질문 이어서 받기
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => setDialog("delete")} icon={<Trash2 size={15} aria-hidden />}>
-                삭제
-              </Button>
-            </div>
+            )}
+            <Button variant="ghost" size="sm" onClick={() => setDialog("folder")} icon={<FolderPlus size={15} aria-hidden />}>
+              폴더에 넣기
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setDialog("delete")} icon={<Trash2 size={15} aria-hidden />}>
+              삭제
+            </Button>
+          </div>
+          <div className="mb-6 min-w-0">
+            <h1 className="break-keep text-3xl font-bold tracking-tight">{record.title || "제목 없음"}</h1>
+            {record.rating ? (
+              <p className="mt-2 flex items-center gap-1 text-[15px]">
+                <Star size={17} className="fill-olive text-olive" aria-hidden /> {record.rating.toFixed(1)}
+              </p>
+            ) : null}
           </div>
 
           {keyProblem && (
