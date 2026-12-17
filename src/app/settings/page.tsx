@@ -253,7 +253,7 @@ export default function SettingsPage() {
         <BackupCard />
         <Card title="샘플 기록">
           <p className="mb-4 text-[15px] text-ink-soft">
-            가상의 작품으로 만든 샘플 기록 10개를 불러와 아카이브와 취향 지도를 둘러볼 수 있어요. 내가 쓴 기록은 건드리지 않아요.
+            가상의 작품으로 만든 샘플 기록 15개를 불러와 아카이브, 취향 지도, 아이디어 서랍을 둘러볼 수 있어요. 내가 쓴 기록은 건드리지 않아요.
           </p>
           <div className="flex items-center gap-2">
             <Button
