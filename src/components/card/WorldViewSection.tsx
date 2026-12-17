@@ -7,13 +7,16 @@ import { Button } from "@/components/ui";
 import { inputClass } from "@/components/record/Field";
 import { DrawerButton } from "@/components/ideas/DrawerButton";
 import { db } from "@/lib/db";
+import { aiNeedText } from "@/lib/interviewClient";
 import { canCompareWithWorld, fetchWorldView, isFresh, saveWorldView, workLabel, type FetchResult, type PendingView } from "@/lib/worldview";
 import type { AnalysisCard, InterviewTurn, RewindRecord, WorldViewEvidence } from "@/lib/types";
 
 const FAIL_TEXT: Record<Exclude<FetchResult, { ok: true }>["reason"], string> = {
   insufficient: "찾을 수 있는 정보가 부족해요. 작은 전시나 개인 게시물처럼 웹에 이야기가 적은 작품일 수 있어요.",
   search_unavailable: "웹 검색을 사용할 수 없어요. Anthropic Console에서 웹 검색이 켜져 있는지 확인해 주세요.",
-  unavailable: "AI 연결이 필요해요. 설정에서 API 키를 확인해 주세요.",
+  get unavailable() {
+    return aiNeedText();
+  },
   limit: "오늘은 이 기록의 세상의 평가를 충분히 가져왔어요. 내일 다시 시도해 주세요.",
   error: "세상의 평가를 가져오지 못했어요.",
 };
@@ -132,7 +135,7 @@ export function WorldViewSection({ record, card, turns, aiReady }: { record: Rew
             type="button"
             onClick={() => run()}
             disabled={!aiReady}
-            title={!aiReady ? "AI 연결이 필요해요" : "웹에서 다시 찾아요"}
+            title={!aiReady ? aiNeedText() : "웹에서 다시 찾아요"}
             className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-ink-soft hover:bg-ink/5 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RefreshCw size={14} aria-hidden /> 새로 가져오기

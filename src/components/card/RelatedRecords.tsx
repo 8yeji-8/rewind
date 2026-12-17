@@ -6,6 +6,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { Check, FileSearch, RefreshCw, X } from "lucide-react";
 import { RecordCover } from "@/components/archive/RecordCover";
 import { db } from "@/lib/db";
+import { aiNeedText } from "@/lib/interviewClient";
 import { josa } from "@/lib/josa";
 import {
   DAILY_LIMIT,
@@ -27,7 +28,9 @@ const FAIL_TEXT: Record<Exclude<FindResult, { ok: true }>["reason"], string> = {
   too_few: `기록이 ${MIN_ANALYZED}개 이상 쌓이면 이어지는 기록을 찾아 드려요.`,
   no_candidates: "아직 겹치는 포인트나 말이 있는 기록이 없어요.",
   limit: `이 기록의 연결은 하루 ${DAILY_LIMIT}번까지 찾을 수 있어요. 내일 다시 찾아 주세요.`,
-  unavailable: "AI 연결이 필요해요. 설정에서 API 키를 확인해 주세요.",
+  get unavailable() {
+    return aiNeedText();
+  },
   error: "연결을 찾지 못했어요.",
 };
 
@@ -152,7 +155,7 @@ export function RelatedRecords({ record, aiReady }: { record: RewindRecord; aiRe
           type="button"
           onClick={run}
           disabled={state === "working" || tooFew || !aiReady || used >= DAILY_LIMIT}
-          title={!aiReady ? "AI 연결이 필요해요" : used >= DAILY_LIMIT ? "오늘은 더 찾을 수 없어요" : "새 기록이 쌓였다면 다시 찾아보세요"}
+          title={!aiReady ? aiNeedText() : used >= DAILY_LIMIT ? "오늘은 더 찾을 수 없어요" : "새 기록이 쌓였다면 다시 찾아보세요"}
           className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-ink-soft hover:bg-ink/5 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RefreshCw size={14} aria-hidden className={state === "working" ? "animate-spin" : ""} />

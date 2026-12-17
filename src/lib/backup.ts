@@ -67,8 +67,8 @@ export async function exportAll() {
   return { records: data.records.length, images: data.images.length };
 }
 
-/** 가져오기. replace 가 true 면 지금 데이터를 모두 지우고 파일 내용으로 바꿈, 아니면 합침(같은 기록은 파일 쪽으로) */
-export async function importAll(file: File, replace: boolean) {
+/** 가져올 파일을 읽어 확인만 해요 (아직 저장하지 않음). 이미 있는 기록과 겹치는 수도 함께 알려 줘요 */
+export async function readBackup(file: File) {
   let data: Backup;
   try {
     data = JSON.parse(await file.text());
@@ -76,25 +76,57 @@ export async function importAll(file: File, replace: boolean) {
     throw new Error("JSON 파일을 읽지 못했어요. Re:wind에서 내보낸 파일인지 확인해 주세요.");
   }
   if (data?.app !== "rewind" || !Array.isArray(data.records)) throw new Error("Re:wind에서 내보낸 파일이 아니에요.");
+  const existing = await db.records.bulkGet(data.records.map((r) => r.id));
+  return { data, overlap: existing.filter(Boolean).length };
+}
+
+/**
+ * 가져오기
+ * - replace: 지금 데이터를 모두 지우고 파일 내용으로 바꿈
+ * - overwrite: 합치되, 같은 것(같은 id)이 있으면 파일 쪽으로 덮어씀
+ * - skip: 합치되, 같은 것이 있으면 지금 것을 그대로 두고 건너뜀
+ */
+export type ImportMode = "replace" | "overwrite" | "skip";
+
+export async function importAll(data: Backup, mode: ImportMode) {
   const images = await Promise.all((data.images ?? []).map(async (i) => ({ id: i.id, createdAt: i.createdAt, blob: await dataUrlToBlob(i.dataUrl) })));
   const tables = [
     db.records, db.interviewTurns, db.cards, db.folders, db.customChips, db.tasteSentences, db.images,
     db.ideas, db.recordLinks, db.surpriseInsights, db.worldViews, db.monthlyWrapped,
   ];
+  let skippedRecords = 0;
   await db.transaction("rw", tables, async () => {
-    if (replace) await Promise.all(tables.map((t) => t.clear()));
-    await db.records.bulkPut(data.records);
-    await db.interviewTurns.bulkPut(data.interviewTurns ?? []);
-    await db.cards.bulkPut(data.cards ?? []);
-    await db.folders.bulkPut(data.folders ?? []);
-    await db.customChips.bulkPut(data.customChips ?? []);
-    await db.tasteSentences.bulkPut(data.tasteSentences ?? []);
-    await db.images.bulkPut(images);
-    await db.ideas.bulkPut(data.ideas ?? []);
-    await db.recordLinks.bulkPut(data.recordLinks ?? []);
-    await db.surpriseInsights.bulkPut(data.surpriseInsights ?? []);
-    await db.worldViews.bulkPut(data.worldViews ?? []);
-    await db.monthlyWrapped.bulkPut(data.monthlyWrapped ?? []);
+    if (mode === "replace") await Promise.all(tables.map((t) => t.clear()));
+    // 건너뛰기: 이미 있는 기록에 딸린 것(인터뷰·카드·세상의 평가 등)도 지금 것을 그대로 둬요
+    const keep = new Set<string>();
+    if (mode === "skip") {
+      const found = await db.records.bulkGet(data.records.map((r) => r.id));
+      found.forEach((r) => r && keep.add(r.id));
+      skippedRecords = keep.size;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const put = async (table: any, items: any[] | undefined, keyOf: (x: any) => string, recordOf?: (x: any) => string | undefined) => {
+      let list = items ?? [];
+      if (mode === "skip") {
+        const exists = await table.bulkGet(list.map(keyOf));
+        list = list.filter((x, i) => !exists[i] && !(recordOf && keep.has(recordOf(x) ?? "")));
+      }
+      if (list.length) await table.bulkPut(list);
+    };
+    await put(db.records, data.records, (r) => r.id);
+    await put(db.interviewTurns, data.interviewTurns, (t) => t.id, (t) => t.recordId);
+    await put(db.cards, data.cards, (c) => c.recordId, (c) => c.recordId);
+    await put(db.folders, data.folders, (f) => f.id);
+    await put(db.customChips, data.customChips, (c) => c.key);
+    await put(db.tasteSentences, data.tasteSentences, (t) => t.id);
+    await put(db.images, images, (i) => i.id);
+    await put(db.ideas, data.ideas, (i) => i.id);
+    await put(db.recordLinks, data.recordLinks, (l) => l.id);
+    await put(db.surpriseInsights, data.surpriseInsights, (i) => i.id, (i) => i.recordId);
+    await put(db.worldViews, data.worldViews, (w) => w.recordId, (w) => w.recordId);
+    await put(db.monthlyWrapped, data.monthlyWrapped, (m) => m.monthKey);
   });
-  return { records: data.records.length, images: images.length };
+  return { records: data.records.length - skippedRecords, skipped: skippedRecords, images: images.length };
 }
+
+export type { Backup };

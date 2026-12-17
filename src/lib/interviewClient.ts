@@ -43,12 +43,21 @@ export async function checkFollowUp(question: string, answer: string): Promise<b
   return res ? Boolean(res.needs_follow_up) : needsFollowUpHeuristic(answer);
 }
 
+/** AI를 못 쓰는 이유: 키가 없음 / 배포 주소에서 비밀번호가 없거나 틀림 */
+let aiBlock: "no_key" | "passcode" | null = null;
+
 export async function fetchAiStatus(): Promise<boolean> {
   try {
     const res = await fetch("/api/ai/status", { cache: "no-store" });
-    const json = (await res.json()) as { configured: boolean };
+    const json = (await res.json()) as { configured: boolean; keySet?: boolean; passcodeOk?: boolean };
+    aiBlock = json.configured ? null : json.keySet && json.passcodeOk === false ? "passcode" : "no_key";
     return json.configured;
   } catch {
     return false;
   }
+}
+
+/** AI 버튼이 꺼져 있을 때 보여 줄 안내 문장 */
+export function aiNeedText() {
+  return aiBlock === "passcode" ? "AI 기능 비밀번호를 입력해 주세요. (설정에서 입력)" : "AI 연결이 필요해요. 설정에서 API 키를 확인해 주세요.";
 }

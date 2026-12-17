@@ -14,7 +14,7 @@ import { db, newId, saveRecord } from "@/lib/db";
 import { firstBlank } from "@/lib/helpers";
 import { josa } from "@/lib/josa";
 import { answerToText, buildContext, planSlots, type QuestionSpec, type Slot } from "@/lib/interview";
-import { KEY_PROBLEM_EVENT, checkFollowUp, fetchAiStatus, fetchEasier, fetchQuestion } from "@/lib/interviewClient";
+import { KEY_PROBLEM_EVENT, aiNeedText, checkFollowUp, fetchAiStatus, fetchEasier, fetchQuestion } from "@/lib/interviewClient";
 import { useImageUrl } from "@/lib/useImageUrl";
 import { celebrate } from "@/lib/toast";
 import type { InterviewTurn, RewindRecord } from "@/lib/types";
@@ -260,8 +260,7 @@ function InterviewScreen() {
           <div className="mt-5 flex items-start gap-3 rounded-2xl border border-line bg-note-yellow/50 px-4 py-3 text-sm">
             <KeyRound size={17} className="mt-0.5 shrink-0" aria-hidden />
             <p>
-              <b>{keyProblem ? "API 키가 올바르지 않아요. 키를 다시 확인해 주세요." : "AI 기능을 쓰려면 API 키를 설정해 주세요."}</b> 지금은 미리 준비된 질문으로 인터뷰를 진행해요. (설정 방법은 README의 &quot;API 키
-              설정&quot;을 봐 주세요)
+              <b>{keyProblem ? "API 키가 올바르지 않아요. 키를 다시 확인해 주세요." : aiNeedText()}</b> 지금은 미리 준비된 질문으로 인터뷰를 진행해요.
             </p>
           </div>
         )}

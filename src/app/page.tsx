@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { MODE_LABELS, recordHref } from "@/lib/archive";
 import { useCoverTheme } from "@/lib/coverColor";
 import { db } from "@/lib/db";
+import { loadSamples } from "@/lib/sampleData";
 import type { RewindRecord } from "@/lib/types";
 
 const MODES = [
@@ -23,6 +25,45 @@ function Circle({ className = "" }: { className?: string }) {
 }
 
 /** 최근 기록 한 줄: 달력 앱처럼 날짜 숫자를 크게, 색 카드를 겹쳐 쌓아요 */
+/** 기록이 하나도 없을 때: 샘플 기록으로 둘러보기 (처음 여는 분, 과제 확인용) */
+function SampleTour() {
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="flex flex-col gap-5 rounded-[32px] bg-ink px-8 py-9 text-sheet">
+      <span className="inline-flex h-[26px] w-fit items-center gap-1 rounded-full border-[1.5px] border-sheet px-2.5 text-xs font-bold">
+        <Sparkles size={13} aria-hidden /> 처음이신가요?
+      </span>
+      <p className="text-[34px] font-black leading-[1.1] tracking-[-0.04em]">
+        샘플 기록으로
+        <br />
+        먼저 둘러보세요
+      </p>
+      <p className="text-[15px] font-medium leading-relaxed text-sheet/75">
+        가상의 작품으로 만든 기록을 불러와 분석 카드, 취향 지도, 아이디어 서랍, 이어지는 기록을 바로 볼 수 있어요. 직접 쓴 기록과 함께 둘 수 있고, 설정에서 언제든 지울 수 있어요.
+      </p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            await loadSamples();
+          } finally {
+            setBusy(false);
+          }
+        }}
+        className="group flex items-center justify-between rounded-full bg-lime py-3 pl-7 pr-3 text-left text-[20px] font-extrabold tracking-[-0.03em] text-ink disabled:opacity-60"
+      >
+        {busy ? "불러오는 중…" : "샘플 기록으로 둘러보기"}
+        <Circle className="bg-ink text-sheet" />
+      </button>
+      <ol className="flex flex-col gap-1 text-sm font-medium text-sheet/75">
+        <li>둘러보는 순서: 홈 → 기록 하나 열기 → 분석 카드 → 취향 지도 → 아이디어 서랍</li>
+      </ol>
+    </section>
+  );
+}
+
 function StackRow({ record, first }: { record: RewindRecord; first: boolean }) {
   const { theme } = useCoverTheme(record.coverImageId, record.contentType);
   const [, m, d] = record.experiencedAt.split("-");
@@ -93,17 +134,9 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
-
-        {first && (
-          <p className="mt-8 text-sm font-medium text-ink-soft">
-            둘러보고 싶다면{" "}
-            <Link href="/settings" className="font-bold text-ink underline underline-offset-4">
-              설정에서 샘플 기록
-            </Link>
-            을 불러올 수도 있어요.
-          </p>
-        )}
       </section>
+
+      {first && <SampleTour />}
 
       {!first && (
         <section className="flex flex-col gap-4">

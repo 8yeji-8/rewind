@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Re:wind 열기</title>
+<script>
+  // ===== 여기 두 줄만 바꾸면 돼요 =====
+  var APP_URL = "https://여기에-배포-주소.vercel.app";   // Vercel 에서 받은 배포 주소
+  var PASSCODE = "여기에-AI-기능-비밀번호";               // Vercel 의 APP_PASSCODE 와 같은 값
+  // ====================================
+
+  var target = APP_URL.replace(/\/+$/, "") + "/?passcode=" + encodeURIComponent(PASSCODE);
+  // 자동으로 이동 (두 가지 방법을 함께 써요)
+  var meta = document.createElement("meta");
+  meta.httpEquiv = "refresh";
+  meta.content = "0; url=" + target;
+  document.head.appendChild(meta);
+  location.replace(target);
+</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #ededeb; color: #000; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  main { background: #fff; border-radius: 32px; padding: 48px 56px; max-width: 520px; text-align: center; }
+  h1 { font-size: 40px; font-weight: 900; letter-spacing: -0.04em; margin: 0 0 12px; }
+  p { color: #5a5a5a; line-height: 1.6; margin: 0 0 24px; }
+  a.button { display: inline-block; background: #000; color: #fff; text-decoration: none; font-weight: 800; font-size: 18px; padding: 16px 32px; border-radius: 999px; }
+  .url { display: block; margin-top: 20px; font-size: 13px; color: #5a5a5a; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Re:wind</h1>
+  <p>앱을 여는 중이에요. 자동으로 열리지 않으면 아래 버튼을 눌러 주세요.</p>
+  <a id="open" class="button" href="#">Re:wind 열기</a>
+  <span id="url" class="url"></span>
+  <noscript><p>이 파일은 자바스크립트가 켜져 있어야 열려요. 브라우저 설정을 확인해 주세요.</p></noscript>
+</main>
+<script>
+  document.getElementById("open").href = target;
+  document.getElementById("url").textContent = "주소: " + APP_URL;
+</script>
+</body>
+</html>

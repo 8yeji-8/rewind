@@ -13,7 +13,7 @@ import { groupBy } from "@/lib/archive";
 import { ALL_POINTS, CONTENT_TYPES } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { IDEA_SORTS, IDEA_STATUSES, matchIdea, sortIdeas, type IdeaSort } from "@/lib/ideas";
-import { fetchAiStatus } from "@/lib/interviewClient";
+import { aiNeedText, fetchAiStatus } from "@/lib/interviewClient";
 import type { Idea, IdeaStatus, RewindRecord } from "@/lib/types";
 
 const selectClass = "h-10 rounded-full border-[1.5px] border-transparent bg-sheet px-4 text-sm font-semibold text-ink focus:border-ink focus:outline-none";
@@ -211,7 +211,7 @@ function IdeasInner() {
           <span className="text-sm font-bold">
             {selected.length === 0 ? "엮어 볼 카드를 2~3개 골라 주세요" : `${selected.length}개 골랐어요${selected.length === 3 ? " (최대)" : ""}`}
           </span>
-          {aiReady === false && <span className="text-xs font-medium opacity-75">AI 연결이 필요해요 (설정에서 확인)</span>}
+          {aiReady === false && <span className="text-xs font-medium opacity-75">{aiNeedText()}</span>}
           <button
             type="button"
             disabled={selected.length < 2 || !aiReady || combo?.state === "working"}

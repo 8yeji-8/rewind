@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 과제 제출용 파일 (AI 기능 비밀번호가 들어 있어요)
+/submission/제출용/
+/submission/Re-wind 열기.html
