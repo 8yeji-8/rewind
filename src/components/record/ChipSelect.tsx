@@ -63,7 +63,7 @@ export function ChipSelect({ options, selected, onChange, variant = "neutral", c
       ))}
       {customKind &&
         (adding ? (
-          <span className="inline-flex h-8 items-center gap-1 rounded-[3px] border border-navy bg-sheet pl-2 pr-1">
+          <span className="inline-flex h-8 items-center gap-1 rounded-full border border-navy bg-sheet pl-2 pr-1">
             <input
               autoFocus
               value={draft}
@@ -84,7 +84,7 @@ export function ChipSelect({ options, selected, onChange, variant = "neutral", c
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="inline-flex h-8 items-center gap-1 rounded-[3px] border border-dashed border-line px-3 text-sm text-ink-soft hover:border-ink-soft hover:text-ink"
+            className="inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-line px-3 text-sm text-ink-soft hover:border-ink-soft hover:text-ink"
           >
             <Plus size={14} aria-hidden />
             기타(직접 입력)

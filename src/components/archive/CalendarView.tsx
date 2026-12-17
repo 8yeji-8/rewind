@@ -47,7 +47,7 @@ export function CalendarView({ records }: { records: RewindRecord[] }) {
         </Button>
         <span className="ml-auto text-sm text-ink-soft">이번 달 기록 {monthCount}개 · 감상일 기준</span>
       </div>
-      <div className="grid grid-cols-7 overflow-hidden rounded-[4px] border border-line">
+      <div className="grid grid-cols-7 overflow-hidden rounded-2xl border border-line">
         {WEEK.map((w, i) => (
           <div key={w} className={`border-b border-line bg-paper py-2 text-center text-xs font-semibold ${i === 0 ? "text-terracotta" : "text-ink-soft"}`}>
             {w}

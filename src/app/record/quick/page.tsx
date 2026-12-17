@@ -6,9 +6,10 @@ import { ChevronDown, HelpCircle, Save } from "lucide-react";
 import { Button, Card, DirectionSelector, PageHeader } from "@/components/ui";
 import { ChipSelect } from "@/components/record/ChipSelect";
 import { ContentInfoSection } from "@/components/record/ContentInfoSection";
-import { Field, inputClass } from "@/components/record/Field";
+import { Field } from "@/components/record/Field";
 import { PointPicker } from "@/components/record/PointPicker";
 import { QuoteEditor } from "@/components/record/QuoteEditor";
+import { AutoTextarea } from "@/components/record/AutoTextarea";
 import { RatingInput } from "@/components/record/RatingInput";
 import { RecommendedDirections } from "@/components/record/RecommendedDirections";
 import { SentenceStarters } from "@/components/record/SentenceStarters";
@@ -33,7 +34,7 @@ function QuickRecordEditor() {
   const [saving, setSaving] = useState(false);
   const [helperOpen, setHelperOpen] = useState(false);
   const [feelingOnly, setFeelingOnly] = useState(false);
-  const oneLinerRef = useRef<HTMLInputElement>(null);
+  const oneLinerRef = useRef<HTMLTextAreaElement>(null);
   const emotionRef = useRef<HTMLDivElement>(null);
 
   if (notFound) {
@@ -107,7 +108,7 @@ function QuickRecordEditor() {
         <Card title="콘텐츠 정보">
           <ContentInfoSection record={record} patch={update} onError={onError} />
           {dropSuggest === "show" && (
-            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[4px] border border-terracotta/50 bg-note-pink/30 px-4 py-3 text-sm">
+            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-terracotta/50 bg-note-pink/30 px-4 py-3 text-sm">
               <span className="mr-auto">하차하셨네요. 아쉬웠던 점도 함께 남겨 볼까요?</span>
               <Button size="sm" variant="secondary" onClick={() => { update({ pointDirection: "disliked" }); setDropSuggest("done"); }}>
                 아쉬웠던 점으로
@@ -133,7 +134,7 @@ function QuickRecordEditor() {
               </Field>
             </div>
             {feelingOnly && (
-              <div className="flex items-center gap-3 rounded-[4px] bg-note-yellow/50 px-4 py-3 text-sm">
+              <div className="flex items-center gap-3 rounded-2xl bg-note-yellow/50 px-4 py-3 text-sm">
                 <span className="mr-auto">느낌만 남기기: 감정만 고르고 아래 저장하기를 눌러 주세요.</span>
                 <button type="button" onClick={() => setFeelingOnly(false)} className="text-ink-soft underline underline-offset-4 hover:text-ink">
                   포인트도 고를래요
@@ -168,16 +169,17 @@ function QuickRecordEditor() {
         </Card>
 
         <Card title="한 줄 평" action={<span className="text-xs text-ink-soft">선택</span>}>
-          <input
+          <AutoTextarea
             ref={oneLinerRef}
+            singleLine
             value={record.oneLiner ?? ""}
-            onChange={(e) => update({ oneLiner: e.target.value || undefined })}
+            onChange={(v) => update({ oneLiner: v || undefined })}
             placeholder="지금 떠오르는 한 문장을 적어 주세요"
-            className={inputClass}
+            aria-label="한 줄 평"
           />
         </Card>
 
-        <section className="rounded-[5px] border border-line bg-sheet shadow-paper">
+        <section className="rounded-[28px] bg-sheet">
           <button
             type="button"
             onClick={() => setQuotesOpen(!showQuotes)}

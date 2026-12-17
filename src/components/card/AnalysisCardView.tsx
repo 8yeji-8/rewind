@@ -7,6 +7,7 @@ import { inputClass, textareaClass } from "@/components/record/Field";
 import { CARD_KEYS, describeSource, type CardKey } from "@/lib/card";
 import { noteColorOfPoint } from "@/lib/constants";
 import { db } from "@/lib/db";
+import { DrawerButton } from "@/components/ideas/DrawerButton";
 import type { AnalysisCard, CardField, InterviewTurn, RewindRecord } from "@/lib/types";
 
 type Props = {
@@ -31,14 +32,15 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 /** 카드 문장 하나: 근거 아이콘, 추정 표시 */
 function FieldLine({ field, record, turns, onHighlight, big }: { field: CardField; record: RewindRecord; turns: InterviewTurn[]; onHighlight: (s: string) => void; big?: boolean }) {
+  const isImprovement = field.key === "improvement_idea";
   const [open, setOpen] = useState(false);
   const sources = field.source.map((s) => describeSource(s, record, turns)).filter((s): s is NonNullable<typeof s> => !!s);
   return (
-    <div className={field.isInferred ? "rounded-[4px] border border-dashed border-ink-soft/60 px-3 py-2" : ""}>
+    <div className={field.isInferred ? "rounded-2xl border border-dashed border-ink-soft/60 px-3 py-2" : ""}>
       <div className="flex items-start gap-2">
         <p className={`min-w-0 flex-1 whitespace-pre-wrap ${big ? "text-xl font-semibold leading-snug" : "leading-relaxed"}`}>
           {field.isInferred && (
-            <span className="mr-2 inline-block rounded-[2px] border border-dashed border-ink-soft/70 px-1 align-middle text-[11px] font-normal text-ink-soft">추정</span>
+            <span className="mr-2 inline-block rounded-full border border-dashed border-ink-soft/70 px-1 align-middle text-[11px] font-normal text-ink-soft">추정</span>
           )}
           {field.value}
           {field.userEdited && <span className="ml-2 align-middle text-[11px] font-normal text-ink-soft">직접 고침</span>}
@@ -50,14 +52,15 @@ function FieldLine({ field, record, turns, onHighlight, big }: { field: CardFiel
             aria-expanded={open}
             aria-label="근거 보기"
             title="근거 보기"
-            className={`mt-0.5 shrink-0 rounded-[3px] p-1 hover:bg-ink/5 ${open ? "text-navy" : "text-ink-soft"}`}
+            className={`mt-0.5 shrink-0 rounded-full p-1 hover:bg-ink/5 ${open ? "text-navy" : "text-ink-soft"}`}
           >
             <FileSearch size={15} aria-hidden />
           </button>
         )}
+        <DrawerButton record={record} origin={isImprovement ? "improvement" : "card_field"} content={field.value} sourceField={field.key} className="mt-0.5" />
       </div>
       {open && (
-        <ul className="mt-2 flex flex-col gap-2 rounded-[4px] bg-paper px-3 py-2.5 text-sm">
+        <ul className="mt-2 flex flex-col gap-2 rounded-2xl bg-paper px-3 py-2.5 text-sm">
           {sources.map((s, i) => (
             <li key={i}>
               <p className="text-xs text-ink-soft">{s.label}</p>
@@ -103,7 +106,7 @@ export function AnalysisCardView({ record, turns, card, aiReady, working, onRege
   };
 
   return (
-    <section className="relative rounded-[5px] border border-line bg-sheet px-8 py-8 shadow-paper" aria-label="분석 카드">
+    <section className="relative rounded-[28px] bg-sheet px-8 py-8" aria-label="분석 카드">
       <MaskingTape color="yellow" rotate={-3} width={96} className="absolute -top-3 left-8" />
       <div className="mb-6 flex items-center gap-2">
         <h2 className="mr-auto text-lg font-bold">
@@ -177,13 +180,13 @@ export function AnalysisCardView({ record, turns, card, aiReady, working, onRege
         )}
       </dl>
 
-      {card.thoughtSeed && <ThoughtSeed card={card} />}
+      {card.thoughtSeed && <ThoughtSeed card={card} record={record} />}
     </section>
   );
 }
 
 /** 생각 씨앗: 카드에서 바로 답하면 "나중에 덧붙인 생각"으로 날짜와 함께 남음 */
-function ThoughtSeed({ card }: { card: AnalysisCard }) {
+function ThoughtSeed({ card, record }: { card: AnalysisCard; record: RewindRecord }) {
   const seed = card.thoughtSeed!;
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
@@ -194,7 +197,7 @@ function ThoughtSeed({ card }: { card: AnalysisCard }) {
     setOpen(false);
   };
   return (
-    <div className="mt-8 rounded-[4px] bg-note-sage/50 px-5 py-4">
+    <div className="mt-8 rounded-2xl bg-note-sage/50 px-5 py-4">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
         <Sprout size={16} aria-hidden /> 생각 씨앗
       </p>
@@ -205,6 +208,7 @@ function ThoughtSeed({ card }: { card: AnalysisCard }) {
             나중에 덧붙인 생각 · {new Date(seed.answeredAt!).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })}
           </p>
           <p className="mt-1 whitespace-pre-wrap">{seed.answer}</p>
+          <DrawerButton record={record} origin="thought_seed" content={seed.answer} className="mt-2" />
         </div>
       ) : open ? (
         <div className="mt-3">
@@ -251,7 +255,7 @@ function CardEditor({ card, onDone }: { card: AnalysisCard; onDone: () => void }
   };
 
   return (
-    <section className="rounded-[5px] border border-navy/40 bg-sheet px-8 py-8 shadow-paper" aria-label="분석 카드 고치기">
+    <section className="rounded-[28px] border border-navy/40 bg-sheet px-8 py-8" aria-label="분석 카드 고치기">
       <div className="mb-2 flex items-center gap-2">
         <h2 className="mr-auto text-lg font-bold">분석 카드 고치기</h2>
         <Button variant="ghost" size="sm" onClick={onDone} icon={<X size={14} aria-hidden />}>

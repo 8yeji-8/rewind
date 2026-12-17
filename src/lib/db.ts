@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
 import type {
-  AnalysisCard, CustomChip, CustomChipKind, Folder, ImageBlob, InterviewTurn, RewindRecord, TasteSentenceCache,
+  AnalysisCard, CustomChip, CustomChipKind, Folder, Idea, ImageBlob, InterviewTurn, MonthlyWrapped, RecordLink,
+  RewindRecord, SurpriseInsight, TasteSentenceCache, WorldView,
 } from "./types";
 
 /** 브라우저 안의 Re:wind 저장소 (IndexedDB) */
@@ -12,6 +13,12 @@ export const db = new Dexie("rewind") as Dexie & {
   folders: EntityTable<Folder, "id">;
   customChips: EntityTable<CustomChip, "key">;
   tasteSentences: EntityTable<TasteSentenceCache, "id">;
+  // 2차
+  ideas: EntityTable<Idea, "id">;
+  recordLinks: EntityTable<RecordLink, "id">;
+  surpriseInsights: EntityTable<SurpriseInsight, "id">;
+  worldViews: EntityTable<WorldView, "recordId">;
+  monthlyWrapped: EntityTable<MonthlyWrapped, "monthKey">;
 };
 
 db.version(1).stores({
@@ -22,6 +29,18 @@ db.version(1).stores({
   folders: "id, createdAt",
   customChips: "key, kind",
   tasteSentences: "id",
+});
+
+/**
+ * 2차: 새 표 5개를 더합니다. 기존 표는 그대로라 예전 기록은 손대지 않고 그대로 남아요.
+ * (Dexie는 바뀐 표만 만들고, 적지 않은 표는 버전 1 그대로 이어 씁니다)
+ */
+db.version(2).stores({
+  ideas: "id, status, origin, createdAt, updatedAt, *sourceRecordIds",
+  recordLinks: "id, recordAId, recordBId",
+  surpriseInsights: "id, recordId, status",
+  worldViews: "recordId",
+  monthlyWrapped: "monthKey",
 });
 
 export function newId() {
@@ -80,15 +99,24 @@ export async function deleteImage(id?: string) {
   if (id) await db.images.delete(id);
 }
 
-/** 기록 삭제: 기록에 딸린 이미지, 인터뷰, 분석 카드도 함께 지웁니다. 폴더에서도 자동으로 빠집니다 */
+/**
+ * 기록 삭제: 기록에 딸린 이미지, 인터뷰, 분석 카드, 연결, 의외의 취향, 세상의 평가도 함께 지웁니다.
+ * 폴더에서도 자동으로 빠집니다. 아이디어 서랍의 카드는 사용자 자산이라 남기고, 출처 연결만 뺍니다.
+ */
 export async function deleteRecord(id: string) {
-  await db.transaction("rw", [db.records, db.images, db.interviewTurns, db.cards, db.folders], async () => {
+  await db.transaction("rw", [db.records, db.images, db.interviewTurns, db.cards, db.folders, db.ideas, db.recordLinks, db.surpriseInsights, db.worldViews], async () => {
     const r = await db.records.get(id);
     if (!r) return;
     const imageIds = [r.coverImageId, ...r.photoIds].filter(Boolean) as string[];
     await db.images.bulkDelete(imageIds);
     await db.interviewTurns.where("recordId").equals(id).delete();
     await db.cards.delete(id);
+    await db.recordLinks.where("recordAId").equals(id).or("recordBId").equals(id).delete();
+    await db.surpriseInsights.where("recordId").equals(id).delete();
+    await db.worldViews.delete(id);
+    await db.ideas.where("sourceRecordIds").equals(id).modify((idea) => {
+      idea.sourceRecordIds = idea.sourceRecordIds.filter((r) => r !== id);
+    });
     // 이 기록 표지를 폴더 표지로 쓰고 있었다면 비웁니다
     if (r.coverImageId) {
       await db.folders.filter((f) => f.coverImageId === r.coverImageId).modify({ coverImageId: undefined });

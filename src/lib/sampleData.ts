@@ -1,9 +1,10 @@
-import { db } from "./db";
-import type { RewindRecord } from "./types";
+import { db, deleteRecord } from "./db";
+import type { Idea, InterviewTurn, RecordLink, RewindRecord } from "./types";
 
 /**
- * 샘플 기록 10개. 모두 가상의 작품이고, 인용 메모도 직접 지어낸 문장입니다.
- * 날짜는 불러오는 날 기준으로 며칠 전으로 계산합니다.
+ * 샘플 기록 15개. 모두 가상의 작품이고, 인용 메모와 답변도 직접 지어낸 문장입니다.
+ * 날짜는 불러오는 날 기준으로 며칠 전으로 계산합니다. (석 달에 걸쳐 있어요)
+ * 2차 기능을 바로 볼 수 있게: 분석된 기록 14개, 의외의 취향 후보, 이어지는 기록 쌍, 아이디어 서랍 카드를 함께 넣어요.
  */
 type Sample = Omit<RewindRecord, "id" | "createdAt" | "updatedAt" | "experiencedAt" | "folderIds" | "photoIds" | "isSample" | "watchStatus" | "status" | "emotions" | "quotes" | "points"> &
   Partial<Pick<RewindRecord, "watchStatus" | "status" | "emotions" | "quotes" | "points">> & { daysAgo: number };
@@ -91,11 +92,98 @@ const SAMPLES: Sample[] = [
     freeText: "입장할 때 종이비행기를 접어서 날리면 쿠폰이 나오는 구조가 재밌었다. 다만 평일 오후인데도 줄이 너무 길었다.",
   },
   {
+    mode: "quick", pointDirection: "liked", title: "말 없는 이웃", contentType: "드라마", creator: "김하람", daysAgo: 18, rating: 4.5,
+    emotions: ["위로", "여운"],
+    points: [{ point: "캐릭터", type: "liked", confirmed: true }, { point: "연출", type: "liked", confirmed: true }],
+    oneLiner: "말보다 행동으로 마음을 보여 주는 이웃들 이야기",
+  },
+  {
+    mode: "quick", pointDirection: "liked", title: "새벽 세 시의 라디오", contentType: "앨범", creator: "새벽세시", daysAgo: 33, rating: 4.5,
+    emotions: ["여운", "위로"],
+    points: [{ point: "사운드", type: "liked", confirmed: true }, { point: "콘셉트", type: "liked", confirmed: true }],
+    oneLiner: "작은 생활 소음이 모여 밤을 채우는 앨범",
+  },
+  {
+    mode: "quick", pointDirection: "both", title: "오후 네 시의 빵집", contentType: "웹툰", creator: "보리", daysAgo: 47, rating: 3.5,
+    watchStatus: "watching",
+    emotions: ["위로", "웃김"],
+    points: [
+      { point: "대사", type: "liked", confirmed: true },
+      { point: "캐릭터", type: "liked", confirmed: true },
+      { point: "비주얼", type: "disliked", reasons: ["그림체가 들쭉날쭉"], confirmed: true },
+    ],
+    oneLiner: "빵 굽는 냄새가 날 것 같은 다정한 대사들",
+  },
+  {
+    mode: "deep", pointDirection: "liked", title: "미로 속 편지", contentType: "책", creator: "서도윤", daysAgo: 88, rating: 5,
+    emotions: ["긴장", "설렘"],
+    points: [{ point: "서사", type: "liked", confirmed: true }, { point: "문장", type: "liked", confirmed: true }],
+    firstImpression: "이야기가 빠르게 몰아치는데도 끝까지 납득이 됐어요. 편지 형식이라 한 장씩 열어 보는 기분이었어요.",
+    oneLiner: "빠른데 납득되는 이야기, 편지를 한 장씩 여는 기분",
+  },
+  {
+    mode: "quick", pointDirection: "liked", title: "바람의 무대", contentType: "공연", creator: "극단 소풍", daysAgo: 96, rating: 5,
+    emotions: ["통쾌함", "영감"],
+    points: [{ point: "연출", type: "liked", confirmed: true }, { point: "사운드", type: "liked", confirmed: true }],
+    oneLiner: "배우의 숨소리까지 들리는 작은 극장의 큰 무대",
+  },
+  {
     mode: "free", title: "출근길 펭귄 챌린지", contentType: "SNS·밈", creator: "", daysAgo: 4, status: "draft",
     emotions: ["웃김"],
     points: [{ point: "밈", type: "liked", confirmed: false }],
     freeText: "다들 펭귄처럼 뒤뚱거리며 출근하는 영상을 올린다. 왜 하필 지금",
   },
+];
+
+/** 심층 기록 샘플의 인터뷰 답 (제목으로 찾아 붙여요) */
+const SAMPLE_TURNS: { title: string; turns: Pick<InterviewTurn, "point" | "question" | "answerText">[] }[] = [
+  {
+    title: "여름이 지나간 자리",
+    turns: [
+      { point: "연출", question: "가장 오래 기억에 남은 장면은 어떻게 표현되어 있었나요?", answerText: "마지막 바닷가 장면에서 대사 없이 파도 소리만 길게 들려줬어요. 이별을 말로 하지 않아서 더 아팠어요." },
+      { point: "서사", question: "그 부분이 어떻게 달랐다면 더 좋았을까요?", answerText: "중반의 회상 장면을 반쯤 줄였으면 마지막이 더 세게 왔을 것 같아요." },
+      { question: "이 작품을 아쉽게 느낄 분은 어떤 이유일까요?", answerText: "사건이 거의 없어서 느리다고 느낄 수 있을 것 같아요." },
+    ],
+  },
+  {
+    title: "Low Tide",
+    turns: [
+      { point: "콘셉트", question: "이 콘셉트를 한 문장으로 설명한다면 어떻게 말씀하시겠어요?", answerText: "물이 빠진 바닷가를 혼자 걷는 하루를 앨범 한 장으로 만든 것 같아요." },
+      { point: "사운드", question: "그 부분이 어떻게 달랐다면 더 좋았을까요?", answerText: "후반 세 곡 중 하나만이라도 템포를 확 바꿨으면 귀에 남았을 것 같아요." },
+    ],
+  },
+  {
+    title: "미로 속 편지",
+    turns: [
+      { point: "서사", question: "이야기가 크게 꺾였다고 느낀 지점은 어디였나요?", answerText: "중간에 보낸 사람이 바뀌는 순간이요. 급한 전개인데 앞 편지들에 단서가 다 있어서 억지스럽지 않았어요." },
+    ],
+  },
+];
+
+/** 이어지는 기록 샘플 (근거는 두 기록에 실제로 있는 말) */
+const SAMPLE_LINKS: { a: string; b: string; linkType: RecordLink["linkType"]; reason: string; evidence: { title: string; source: string; excerpt: string }[] }[] = [
+  {
+    a: "말 없는 이웃", b: "회사 밖의 수요일", linkType: "character",
+    reason: "두 기록 모두 말없이 행동으로 마음을 보여 주는 인물에게 끌리셨어요.",
+    evidence: [
+      { title: "말 없는 이웃", source: "한 줄 평", excerpt: "말보다 행동으로 마음을 보여 주는" },
+      { title: "회사 밖의 수요일", source: "자유 기록", excerpt: "조연 민재가 말없이 동료 짐을 들어 주는 장면이 제일 좋았다" },
+    ],
+  },
+  {
+    a: "새벽 세 시의 라디오", b: "파도 소리를 모으는 법", linkType: "same_point",
+    reason: "두 기록 모두 일상의 작은 소리를 담은 사운드가 좋았다고 하셨어요.",
+    evidence: [
+      { title: "새벽 세 시의 라디오", source: "한 줄 평", excerpt: "작은 생활 소음이 모여 밤을 채우는 앨범" },
+      { title: "파도 소리를 모으는 법", source: "좋았던 포인트", excerpt: "사운드" },
+    ],
+  },
+];
+
+/** 아이디어 서랍 샘플 (직접 쓴 메모처럼) */
+const SAMPLE_IDEAS: { title: string; content: string; status: Idea["status"]; from: string[] }[] = [
+  { title: "소리로 끝나는 이별 장면", content: "대사 없이 소리만 남기는 마지막 장면을 짧은 영상 과제에 써 보기", status: "growing", from: ["여름이 지나간 자리", "새벽 세 시의 라디오"] },
+  { title: "입장 자체가 놀이인 팝업", content: "줄 서는 시간까지 체험으로 바꾸는 입장 방식. 종이비행기처럼 손으로 하는 동작 하나", status: "seed", from: ["종이비행기 상점"] },
 ];
 
 function daysAgo(n: number) {
@@ -127,11 +215,61 @@ export async function loadSamples() {
     };
   });
   await db.records.bulkPut(records);
+
+  const idOf = new Map(records.map((r) => [r.title, r.id]));
+  const nowIso = new Date(now).toISOString();
+  const turns: InterviewTurn[] = SAMPLE_TURNS.flatMap(({ title, turns: ts }) => {
+    const recordId = idOf.get(title)!;
+    return ts.map((t, i) => ({
+      ...t,
+      id: `${recordId}-t${i + 1}`,
+      recordId,
+      order: i + 1,
+      slot: i + 1,
+      questionType: i === ts.length - 1 && !t.point ? "counter" : "main",
+      format: "open",
+      status: "answered",
+    }));
+  });
+  await db.interviewTurns.bulkPut(turns);
+
+  const links: RecordLink[] = SAMPLE_LINKS.map((l, i) => ({
+    id: `sample-link-${i + 1}`,
+    recordAId: idOf.get(l.a)!,
+    recordBId: idOf.get(l.b)!,
+    linkType: l.linkType,
+    reason: l.reason,
+    evidence: l.evidence.map((e) => ({ recordId: idOf.get(e.title)!, source: e.source, excerpt: e.excerpt })),
+    createdAt: nowIso,
+  }));
+  await db.recordLinks.bulkPut(links);
+
+  const ideas: Idea[] = SAMPLE_IDEAS.map((x, i) => {
+    const from = records.filter((r) => x.from.includes(r.title));
+    return {
+      id: `sample-idea-${i + 1}`,
+      title: x.title,
+      content: x.content,
+      origin: "manual",
+      isAiGenerated: false,
+      sourceRecordIds: from.map((r) => r.id),
+      points: [...new Set(from.flatMap((r) => r.points.filter((p) => p.type === "liked" && p.confirmed).map((p) => p.point)))],
+      contentTypes: [...new Set(from.map((r) => r.contentType).filter((t): t is string => Boolean(t)))],
+      status: x.status,
+      memos: [],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+  });
+  await db.ideas.bulkPut(ideas);
   return records.length;
 }
 
 export async function removeSamples() {
   const samples = await db.records.filter((r) => r.isSample === true).primaryKeys();
-  await db.records.bulkDelete(samples);
+  // 기록에 딸린 카드·연결·의외의 취향 등도 함께 지우도록 하나씩 지웁니다
+  for (const id of samples) await deleteRecord(id);
+  // 샘플로 넣은 아이디어 카드도 함께 지워요 (내가 만든 카드는 그대로)
+  await db.ideas.where("id").startsWith("sample-idea-").delete();
   return samples.length;
 }

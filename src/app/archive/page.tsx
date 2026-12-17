@@ -24,7 +24,7 @@ const VIEWS = [
   { value: "calendar", label: "캘린더" },
 ];
 
-const selectClass = "h-9 rounded-[3px] border border-line bg-sheet px-2.5 text-sm text-ink focus:border-navy focus:outline-none";
+const selectClass = "h-10 rounded-full border-[1.5px] border-transparent bg-sheet px-4 text-sm font-semibold text-ink focus:border-ink focus:outline-none";
 
 function ArchiveContent() {
   const router = useRouter();
@@ -61,7 +61,7 @@ function ArchiveContent() {
         title="아카이브"
         description={
           records.length
-            ? `지금까지 ${doneCount}개의 작품을 기록했어요${draftCount ? ` · 작성 중 ${draftCount}개` : ""}`
+            ? `기록 ${doneCount}개${draftCount ? `, 쓰는 중 ${draftCount}개` : ""}`
             : "지금까지 남긴 기록을 표지로 모아 볼 수 있어요."
         }
       />
@@ -71,15 +71,15 @@ function ArchiveContent() {
       ) : (
         <>
           {/* 검색·필터·정렬 */}
-          <div className="mb-6 flex flex-wrap items-center gap-2">
+          <div className="mb-8 flex flex-wrap items-center gap-2">
             <div className="relative w-72">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" aria-hidden />
+              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft" aria-hidden />
               <input
                 value={filter.query}
                 onChange={(e) => patch({ query: e.target.value })}
                 placeholder="제목, 제작자, 본문, 인용 메모 검색"
                 aria-label="검색"
-                className={`${inputClass} h-9 pl-9 text-sm`}
+                className={`${inputClass} !h-10 !rounded-full pl-10 text-sm`}
               />
             </div>
             <select aria-label="감상 상태" value={filter.watchStatus} onChange={(e) => patch({ watchStatus: e.target.value as ArchiveFilter["watchStatus"] })} className={selectClass}>
@@ -106,12 +106,12 @@ function ArchiveContent() {
                 </option>
               ))}
             </select>
-            <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-[3px] border border-line bg-sheet px-3 text-sm">
-              <input type="checkbox" checked={filter.draftOnly} onChange={(e) => patch({ draftOnly: e.target.checked })} className="accent-navy" />
+            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-sheet px-4 text-sm font-semibold">
+              <input type="checkbox" checked={filter.draftOnly} onChange={(e) => patch({ draftOnly: e.target.checked })} className="accent-ink" />
               작성 중만 보기
             </label>
             {filtering && (
-              <button type="button" onClick={() => setFilter(EMPTY_FILTER)} className="inline-flex h-9 items-center gap-1 px-2 text-sm text-ink-soft hover:text-ink">
+              <button type="button" onClick={() => setFilter(EMPTY_FILTER)} className="inline-flex h-10 items-center gap-1 px-2 text-sm font-semibold text-ink-soft hover:text-ink">
                 <X size={14} aria-hidden /> 조건 지우기
               </button>
             )}

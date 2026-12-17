@@ -1,4 +1,4 @@
-import { CONTENT_TYPE_COLORS, NOTE_COLORS, type ContentType } from "@/lib/constants";
+import { contentTheme } from "@/lib/constants";
 
 type Props = {
   title: string;
@@ -10,32 +10,22 @@ type Props = {
 
 /**
  * 이미지가 없을 때 쓰는 자동 생성 표지.
- * 콘텐츠 종류별 포스트잇 색 바탕에 종류와 제목을 고딕으로 배치합니다.
- * 크기는 감싸는 요소의 가로 길이를 따르고, 비율은 3:4입니다.
+ * 콘텐츠 종류 색의 단색 면에 제목을 굵게 크게 놓습니다.
+ * 크기는 감싸는 요소의 가로 길이를 따르고, 비율은 4:5입니다.
  */
 export function AutoCover({ title, contentType = "기타", creator, className = "" }: Props) {
-  const bg = NOTE_COLORS[CONTENT_TYPE_COLORS[contentType as ContentType] ?? "blue"];
+  const { bg, ink } = contentTheme(contentType);
   return (
     <div
-      className={`relative flex aspect-[3/4] w-full flex-col overflow-hidden rounded-[4px] border border-ink/10 p-[9%] text-ink shadow-paper [container-type:inline-size] ${className}`}
-      style={{ backgroundColor: bg }}
+      className={`relative flex aspect-[4/5] w-full flex-col overflow-hidden rounded-[15px] p-[10%] [container-type:inline-size] ${className}`}
+      style={{ backgroundColor: bg, color: ink }}
     >
-      {/* 옅은 줄 노트 무늬 */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{ backgroundImage: "repeating-linear-gradient(to bottom, transparent 0 15px, rgba(47,45,42,0.08) 15px 16px)" }}
-      />
-      <span className="relative self-start rounded-[2px] border border-ink/30 px-1.5 py-0.5 text-[max(10px,7cqw)] font-medium leading-none text-ink/70">
-        {contentType}
-      </span>
-      <p className="relative mt-auto line-clamp-4 break-keep text-[max(13px,11cqw)] font-bold leading-snug">
+      {/* 큰 원 하나: 사진 자리의 그림 역할 */}
+      <span aria-hidden className="pointer-events-none absolute -right-[18%] -top-[14%] aspect-square w-[78%] rounded-full opacity-25" style={{ backgroundColor: ink }} />
+      <p className="relative mt-auto line-clamp-4 break-keep text-[max(14px,13cqw)] font-black leading-[1.05] tracking-[-0.04em]">
         {title || "제목 없음"}
       </p>
-      {creator && <p className="relative mt-1 truncate text-[max(10px,7cqw)] text-ink/60">{creator}</p>}
-      <span aria-hidden className="relative mt-[8%] border-t border-ink/20 pt-1 text-[max(9px,6cqw)] font-medium tracking-wide text-ink/40">
-        Re:wind
-      </span>
+      {creator && <p className="relative mt-1.5 truncate text-[max(10px,7cqw)] font-bold opacity-80">{creator}</p>}
     </div>
   );
 }

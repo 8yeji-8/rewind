@@ -20,7 +20,7 @@ export function RecommendedDirections({ contentType, onPick, onFeelingOnly, onCl
   const shown = [0, 1, 2].map((i) => all[(start + i) % all.length]);
 
   return (
-    <div className="rounded-[5px] border border-dashed border-olive/60 bg-paper/70 p-5">
+    <div className="rounded-[28px] border border-dashed border-olive/60 bg-paper/70 p-5">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-sm font-semibold">이런 순간이 있었나요?</p>
         <button type="button" onClick={onClose} aria-label="추천 닫기" className="text-ink-soft hover:text-ink">
@@ -33,7 +33,7 @@ export function RecommendedDirections({ contentType, onPick, onFeelingOnly, onCl
             key={`${start}-${i}`}
             type="button"
             onClick={() => onPick(c)}
-            className="flex min-h-24 flex-col justify-between rounded-[4px] border border-line bg-sheet p-4 text-left shadow-paper transition-colors hover:border-navy"
+            className="flex min-h-24 flex-col justify-between rounded-2xl border border-line bg-sheet p-4 text-left transition-colors hover:border-navy"
             style={{ rotate: `${[-0.6, 0.4, -0.3][i]}deg` }}
           >
             <span className="text-[15px] leading-snug">{c.text}</span>

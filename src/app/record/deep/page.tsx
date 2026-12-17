@@ -7,8 +7,9 @@ import { HelpCircle, MessageCircle } from "lucide-react";
 import { Button, Card, DirectionSelector, PageHeader } from "@/components/ui";
 import { ContentInfoSection } from "@/components/record/ContentInfoSection";
 import { ChipSelect } from "@/components/record/ChipSelect";
-import { Field, inputClass, textareaClass } from "@/components/record/Field";
+import { Field, textareaClass } from "@/components/record/Field";
 import { QuoteEditor } from "@/components/record/QuoteEditor";
+import { AutoTextarea } from "@/components/record/AutoTextarea";
 import { RatingInput } from "@/components/record/RatingInput";
 import { PointPicker } from "@/components/record/PointPicker";
 import { RecommendedDirections } from "@/components/record/RecommendedDirections";
@@ -73,7 +74,7 @@ function DeepRecordStart() {
 
       <div className="flex flex-col gap-6 pb-28">
         {resuming && (
-          <div className="flex items-center gap-3 rounded-[4px] border border-dashed border-ink-soft/50 bg-sheet px-5 py-4">
+          <div className="flex items-center gap-3 rounded-2xl border border-dashed border-ink-soft/50 bg-sheet px-5 py-4">
             <MessageCircle size={18} className="text-navy" aria-hidden />
             <p className="mr-auto">이미 시작한 인터뷰가 있어요. 멈춘 질문부터 이어서 할 수 있어요.</p>
             <Button size="sm" onClick={() => router.push(`/record/deep/interview?id=${record.id}`)}>인터뷰 이어 하기</Button>
@@ -100,7 +101,7 @@ function DeepRecordStart() {
         </Card>
 
         {/* 1분 기록에서 넘어온 기록이면 그때 남긴 내용도 고칠 수 있게 */}
-        {(record.rating || record.emotions.length > 0 || record.oneLiner || record.quotes.length > 0) && (
+        {(record.rating || record.emotions.length > 0 || record.oneLiner) && (
           <Card title="함께 남긴 내용">
             <div className="flex flex-col gap-7">
               <Field label="별점" optional>
@@ -110,16 +111,15 @@ function DeepRecordStart() {
                 <ChipSelect options={EMOTIONS} selected={record.emotions} onChange={(emotions) => update({ emotions })} customKind="emotion" />
               </Field>
               <Field label="한 줄 평" optional>
-                <input value={record.oneLiner ?? ""} onChange={(e) => update({ oneLiner: e.target.value || undefined })} className={inputClass} />
+                <AutoTextarea singleLine value={record.oneLiner ?? ""} onChange={(v) => update({ oneLiner: v || undefined })} aria-label="한 줄 평" />
               </Field>
-              {record.quotes.length > 0 && (
-                <Field label="인용 메모" optional>
-                  <QuoteEditor quotes={record.quotes} onChange={(quotes) => update({ quotes })} />
-                </Field>
-              )}
             </div>
           </Card>
         )}
+
+        <Card title="인용 메모" action={<span className="text-xs text-ink-soft">선택 · 문장, 가사, 대사</span>}>
+          <QuoteEditor quotes={record.quotes} onChange={(quotes) => update({ quotes })} />
+        </Card>
 
         <div id="points" className="scroll-mt-6">
           <Card

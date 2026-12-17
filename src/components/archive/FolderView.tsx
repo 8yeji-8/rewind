@@ -21,10 +21,10 @@ function FolderCover({ folder, records }: { folder: Folder; records: RewindRecor
   const chosen = inside.find((r) => r.id === folder.coverRecordId) ?? inside[0];
   if (uploaded) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={uploaded} alt="" className="aspect-[3/4] w-full rounded-[4px] border border-line object-cover" />;
+    return <img src={uploaded} alt="" className="aspect-[4/5] w-full rounded-2xl border border-line object-cover" />;
   }
   if (chosen) return <RecordCover record={chosen} showDraft={false} />;
-  return <div className="aspect-[3/4] w-full rounded-[4px] border-2 border-dashed border-line" />;
+  return <div className="aspect-[4/5] w-full rounded-2xl border-2 border-dashed border-line" />;
 }
 
 /** 서류 폴더 모양 타일 */
@@ -32,8 +32,8 @@ function FolderTile({ folder, records }: { folder: Folder; records: RewindRecord
   const count = records.filter((r) => r.folderIds.includes(folder.id)).length;
   return (
     <Link href={`/archive?view=folder&folder=${folder.id}`} className="group block">
-      <div className="ml-3 h-4 w-20 rounded-t-[6px] border border-b-0 border-line bg-[#E9E2D2]" />
-      <div className="rounded-[4px] rounded-tl-none border border-line bg-[#E9E2D2] p-3 shadow-paper transition-transform group-hover:-translate-y-1">
+      <div className="ml-3 h-4 w-20 rounded-t-[6px] border border-b-0 border-line bg-sheet" />
+      <div className="rounded-2xl rounded-tl-none border border-line bg-sheet p-3 transition-transform group-hover:-translate-y-1">
         <div className="mx-auto w-3/4">
           <FolderCover folder={folder} records={records} />
         </div>
@@ -191,7 +191,7 @@ export function FolderView({ records, allRecords, folderId }: { records: RewindR
                   key={r.id}
                   type="button"
                   onClick={() => chooseRecordCover(r.id)}
-                  className={`rounded-[4px] ${folder.coverRecordId === r.id ? "ring-2 ring-navy ring-offset-2" : ""}`}
+                  className={`rounded-2xl ${folder.coverRecordId === r.id ? "ring-2 ring-navy ring-offset-2" : ""}`}
                   title={r.title}
                 >
                   <RecordCover record={r} showDraft={false} compact />

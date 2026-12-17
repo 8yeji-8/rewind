@@ -11,11 +11,13 @@ import { inputClass } from "@/components/record/Field";
 import { MODE_LABELS, editHref, recordHref } from "@/lib/archive";
 import { createFolder, db, deleteRecord, saveRecord, setRecordInFolder } from "@/lib/db";
 import { answerToText, planSlots } from "@/lib/interview";
-import { WATCH_STATUSES, noteColorOfPoint } from "@/lib/constants";
+import { noteColorOfPoint, watchLabel } from "@/lib/constants";
 import { useImageUrl } from "@/lib/useImageUrl";
 import { useAnalysis } from "@/lib/useAnalysis";
 import { fetchAiStatus } from "@/lib/interviewClient";
 import { AnalysisCardView } from "@/components/card/AnalysisCardView";
+import { RelatedRecords } from "@/components/card/RelatedRecords";
+import { WorldViewSection } from "@/components/card/WorldViewSection";
 import { FreeSuggestions } from "@/components/card/FreeSuggestions";
 import { RefreshCw } from "lucide-react";
 import type { InterviewTurn, RewindRecord } from "@/lib/types";
@@ -25,7 +27,7 @@ function Photo({ id }: { id: string }) {
   return url ? (
     <a href={url} target="_blank" rel="noreferrer">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt="첨부 사진" className="h-32 w-32 rounded-[4px] border border-line object-cover" />
+      <img src={url} alt="첨부 사진" className="h-32 w-32 rounded-2xl border border-line object-cover" />
     </a>
   ) : null;
 }
@@ -40,7 +42,7 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function SuggestTag() {
-  return <span className="ml-1 rounded-[2px] border border-dashed border-ink-soft/60 px-1 text-[11px] text-ink-soft">제안</span>;
+  return <span className="ml-1 rounded-full border border-dashed border-ink-soft/60 px-1 text-[11px] text-ink-soft">제안</span>;
 }
 
 /** 인터뷰 질문과 답 */
@@ -79,9 +81,9 @@ function FolderDialog({ record, onClose }: { record: RewindRecord; onClose: () =
                 type="button"
                 onClick={() => setRecordInFolder(record.id, f.id, !inside)}
                 aria-pressed={inside}
-                className="flex w-full items-center gap-3 rounded-[3px] px-2 py-2 text-left hover:bg-paper"
+                className="flex w-full items-center gap-3 rounded-full px-2 py-2 text-left hover:bg-paper"
               >
-                <span className={`flex h-5 w-5 items-center justify-center rounded-[3px] border ${inside ? "border-navy bg-navy text-sheet" : "border-line bg-sheet"}`}>
+                <span className={`flex h-5 w-5 items-center justify-center rounded-md border ${inside ? "border-navy bg-navy text-sheet" : "border-line bg-sheet"}`}>
                   {inside && <Check size={13} />}
                 </span>
                 {f.name}
@@ -115,7 +117,7 @@ function HighlightText({ text, mark }: { text: string; mark: string | null }) {
   return (
     <p className="whitespace-pre-wrap leading-relaxed">
       {text.slice(0, at)}
-      <mark className="rounded-[2px] bg-note-yellow px-0.5 text-ink">{text.slice(at, at + mark.length)}</mark>
+      <mark className="rounded bg-note-yellow px-0.5 text-ink">{text.slice(at, at + mark.length)}</mark>
       {text.slice(at + mark.length)}
     </p>
   );
@@ -156,7 +158,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
 
   const liked = record.points.filter((p) => p.type === "liked");
   const disliked = record.points.filter((p) => p.type === "disliked");
-  const watch = WATCH_STATUSES.find((s) => s.value === record.watchStatus)?.label;
+  const watch = watchLabel(record.contentType, record.watchStatus);
   const quotes = record.quotes.filter((q) => q.text.trim());
   const myFolders = (folders ?? []).filter((f) => record.folderIds.includes(f.id));
   const edit = record.status === "draft" ? recordHref(record) : editHref(record);
@@ -202,36 +204,34 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
         </div>
 
         <div className="min-w-0">
-          <div className="mb-6 flex items-start gap-4">
-            <div className="mr-auto min-w-0">
-              <h1 className="break-keep text-3xl font-bold tracking-tight">{record.title || "제목 없음"}</h1>
-              {record.rating ? (
-                <p className="mt-2 flex items-center gap-1 text-[15px]">
-                  <Star size={17} className="fill-olive text-olive" aria-hidden /> {record.rating.toFixed(1)}
-                </p>
-              ) : null}
-            </div>
-            {/* 상단 메뉴 */}
-            <div className="flex shrink-0 gap-1">
-              <ButtonLink href={edit} variant="ghost" size="sm" icon={<Pencil size={15} aria-hidden />}>
-                {record.status === "draft" ? "이어서 쓰기" : "수정"}
-              </ButtonLink>
-              {card && record.status === "done" && canAskMore && (
-                <Button variant="ghost" size="sm" onClick={startInterview} icon={<MessageCircle size={15} aria-hidden />}>
-                  AI 질문 이어서 받기
-                </Button>
-              )}
-              <Button variant="ghost" size="sm" onClick={() => setDialog("folder")} icon={<FolderPlus size={15} aria-hidden />}>
-                폴더에 넣기
+          {/* 상단 메뉴: 제목 위 한 줄에 두어서, 긴 제목도 넓게 쓰고 버튼과 겹치지 않아요 */}
+          <div className="-mt-2 mb-3 flex flex-wrap justify-end gap-1">
+            <ButtonLink href={edit} variant="ghost" size="sm" icon={<Pencil size={15} aria-hidden />}>
+              {record.status === "draft" ? "이어서 쓰기" : "수정"}
+            </ButtonLink>
+            {card && record.status === "done" && canAskMore && (
+              <Button variant="ghost" size="sm" onClick={startInterview} icon={<MessageCircle size={15} aria-hidden />}>
+                AI 질문 이어서 받기
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => setDialog("delete")} icon={<Trash2 size={15} aria-hidden />}>
-                삭제
-              </Button>
-            </div>
+            )}
+            <Button variant="ghost" size="sm" onClick={() => setDialog("folder")} icon={<FolderPlus size={15} aria-hidden />}>
+              폴더에 넣기
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setDialog("delete")} icon={<Trash2 size={15} aria-hidden />}>
+              삭제
+            </Button>
+          </div>
+          <div className="mb-6 min-w-0">
+            <h1 className="break-keep text-3xl font-bold tracking-tight">{record.title || "제목 없음"}</h1>
+            {record.rating ? (
+              <p className="mt-2 flex items-center gap-1 text-[15px]">
+                <Star size={17} className="fill-olive text-olive" aria-hidden /> {record.rating.toFixed(1)}
+              </p>
+            ) : null}
           </div>
 
           {keyProblem && (
-            <p className="mb-4 rounded-[4px] border border-line bg-note-yellow/50 px-4 py-3 text-sm">API 키가 올바르지 않아요. 키를 다시 확인해 주세요.</p>
+            <p className="mb-4 rounded-2xl border border-line bg-note-yellow/50 px-4 py-3 text-sm">API 키가 올바르지 않아요. 키를 다시 확인해 주세요.</p>
           )}
           {record.mode === "free" && record.status === "done" && !record.noAnalysis && record.freeText?.trim() && (
             <div className="mb-6">
@@ -242,18 +242,20 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
             <div className="mb-8">
               <AnalysisCardView record={record} turns={turns} card={card} aiReady={aiReady} working={cardState === "working"} onRegenerate={() => generateCard(true)} onHighlight={showInText} />
               {cardState === "error" && <p className="mt-2 text-sm text-terracotta">카드를 다시 만들지 못했어요. 잠시 후 다시 시도해 주세요.</p>}
+              <RelatedRecords record={record} aiReady={aiReady} />
+              <WorldViewSection record={record} card={card} turns={turns} aiReady={aiReady} />
             </div>
           ) : cardState === "working" ? (
-            <p className="mb-8 rounded-[5px] border border-dashed border-line px-6 py-5 text-ink-soft" role="status">분석 카드를 만들고 있어요…</p>
+            <p className="mb-8 rounded-[28px] border border-dashed border-line px-6 py-5 text-ink-soft" role="status">분석 카드를 만들고 있어요…</p>
           ) : cardState === "error" ? (
-            <div className="mb-8 flex items-center gap-3 rounded-[5px] border border-dashed border-terracotta/50 px-6 py-5">
+            <div className="mb-8 flex items-center gap-3 rounded-[28px] border border-dashed border-terracotta/50 px-6 py-5">
               <span className="mr-auto">카드를 만들지 못했어요. 기록은 저장되어 있어요.</span>
               <Button variant="secondary" size="sm" onClick={() => generateCard(true)} icon={<RefreshCw size={14} aria-hidden />}>다시 시도</Button>
             </div>
           ) : null}
 
           {/* 수첩 한 페이지 */}
-          <section className="relative rounded-[5px] border border-line bg-sheet px-8 py-8 shadow-paper">
+          <section className="relative rounded-[28px] bg-sheet px-8 py-8">
             <MaskingTape color="sage" rotate={-2} width={90} className="absolute -top-3 left-8" />
             <dl className="flex flex-col gap-7 text-[15px]">
               {!card && record.oneLiner && (
@@ -271,6 +273,11 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
                   <div id="free-text" className="scroll-mt-24">
                     <HighlightText text={record.freeText} mark={highlight} />
                   </div>
+                </Item>
+              )}
+              {record.surpriseMemo && (
+                <Item label={`의외의 취향 메모 · ${new Date(record.surpriseMemo.createdAt).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })}`}>
+                  <p className="whitespace-pre-wrap leading-relaxed">{record.surpriseMemo.text}</p>
                 </Item>
               )}
               {answeredTurns.length > 0 && (
@@ -353,7 +360,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
                 <Item label="들어 있는 폴더">
                   <div className="flex flex-wrap gap-2">
                     {myFolders.map((f) => (
-                      <Link key={f.id} href={`/archive?view=folder&folder=${f.id}`} className="rounded-[3px] border border-line bg-paper px-2.5 py-1 text-sm hover:border-ink-soft">
+                      <Link key={f.id} href={`/archive?view=folder&folder=${f.id}`} className="rounded-full border border-line bg-paper px-2.5 py-1 text-sm hover:border-ink-soft">
                         {f.name}
                       </Link>
                     ))}
@@ -365,6 +372,14 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               <p className="text-ink-soft">아직 이름만 남긴 기록이에요. 떠오르는 게 있으면 언제든 덧붙여 주세요.</p>
             )}
           </section>
+
+          {/* 카드가 없는 기록(1분 기록 등)은 기록 아래에 이어지는 기록을 보여 줘요 */}
+          {!card && cardState !== "working" && record.status === "done" && !record.noAnalysis && (
+            <>
+              <RelatedRecords record={record} aiReady={aiReady} />
+              <WorldViewSection record={record} turns={turns} aiReady={aiReady} />
+            </>
+          )}
 
           {record.status === "done" && canAskMore && (
             <div className="mt-10 flex flex-col items-center gap-2">

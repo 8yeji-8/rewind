@@ -14,7 +14,7 @@ import { db, newId, saveRecord } from "@/lib/db";
 import { firstBlank } from "@/lib/helpers";
 import { josa } from "@/lib/josa";
 import { answerToText, buildContext, planSlots, type QuestionSpec, type Slot } from "@/lib/interview";
-import { KEY_PROBLEM_EVENT, checkFollowUp, fetchAiStatus, fetchEasier, fetchQuestion } from "@/lib/interviewClient";
+import { KEY_PROBLEM_EVENT, aiNeedText, checkFollowUp, fetchAiStatus, fetchEasier, fetchQuestion } from "@/lib/interviewClient";
 import { useImageUrl } from "@/lib/useImageUrl";
 import { celebrate } from "@/lib/toast";
 import type { InterviewTurn, RewindRecord } from "@/lib/types";
@@ -257,17 +257,16 @@ function InterviewScreen() {
         </p>
 
         {(aiReady === false || keyProblem) && (
-          <div className="mt-5 flex items-start gap-3 rounded-[4px] border border-line bg-note-yellow/50 px-4 py-3 text-sm">
+          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-line bg-note-yellow/50 px-4 py-3 text-sm">
             <KeyRound size={17} className="mt-0.5 shrink-0" aria-hidden />
             <p>
-              <b>{keyProblem ? "API 키가 올바르지 않아요. 키를 다시 확인해 주세요." : "AI 기능을 쓰려면 API 키를 설정해 주세요."}</b> 지금은 미리 준비된 질문으로 인터뷰를 진행해요. (설정 방법은 README의 &quot;API 키
-              설정&quot;을 봐 주세요)
+              <b>{keyProblem ? "API 키가 올바르지 않아요. 키를 다시 확인해 주세요." : aiNeedText()}</b> 지금은 미리 준비된 질문으로 인터뷰를 진행해요.
             </p>
           </div>
         )}
 
         {resumeNote && (
-          <div className="mt-5 rounded-[4px] border border-dashed border-ink-soft/50 bg-sheet px-4 py-3 text-sm">
+          <div className="mt-5 rounded-2xl border border-dashed border-ink-soft/50 bg-sheet px-4 py-3 text-sm">
             지난번에는 &lsquo;{resumeNote}&rsquo;{josa(resumeNote, "이라고", "라고").slice(resumeNote.length)} 하셨어요. 이어서 이야기해 볼까요?
           </div>
         )}
@@ -327,13 +326,13 @@ function SidePanel({ record, slots, current, turns, finished }: { record: Rewind
     return i === current && !finished ? "current" : "todo";
   };
   return (
-    <div className="relative rounded-[5px] border border-line bg-sheet p-5 shadow-paper">
+    <div className="relative rounded-[28px] bg-sheet p-5">
       <MaskingTape className="absolute -top-2 left-1/2 -translate-x-1/2" width={72} rotate={-2} />
       <div className="flex items-center gap-3">
-        <div className="w-12 shrink-0 overflow-hidden rounded-[3px]">
+        <div className="w-12 shrink-0 overflow-hidden rounded-lg">
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={cover} alt="" className="aspect-[3/4] w-full object-cover" />
+            <img src={cover} alt="" className="aspect-[4/5] w-full object-cover" />
           ) : (
             <AutoCover title={record.title || "제목 없음"} contentType={record.contentType} />
           )}
@@ -383,14 +382,14 @@ function TurnView({ turn, active, onSubmit, onSkip, onUnsure, onRephrase }: {
   return (
     <li className="flex flex-col gap-3">
       {/* AI 질문 */}
-      <div className="max-w-[85%] self-start rounded-[5px] rounded-tl-none border border-line bg-sheet px-5 py-4 shadow-paper">
+      <div className="max-w-[85%] self-start rounded-[28px] rounded-tl-none border border-line bg-sheet px-5 py-4">
         <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
           {turn.point && (
-            <span className="rounded-[3px] px-1.5 py-0.5 text-ink" style={{ backgroundColor: `var(--color-note-${noteColorOfPoint(turn.point)})` }}>
+            <span className="rounded-full px-1.5 py-0.5 text-ink" style={{ backgroundColor: `var(--color-note-${noteColorOfPoint(turn.point)})` }}>
               {turn.point}
             </span>
           )}
-          {label && <span className="rounded-[3px] border border-line px-1.5 py-0.5">{label}</span>}
+          {label && <span className="rounded-full border border-line px-1.5 py-0.5">{label}</span>}
           {turn.replacedFromTurnId && <span>쉬운 질문으로 바꿨어요</span>}
         </div>
         <p className="text-[17px] leading-relaxed">{turn.question}</p>
@@ -413,8 +412,8 @@ function TurnView({ turn, active, onSubmit, onSkip, onUnsure, onRephrase }: {
         </div>
       ) : (
         <div
-          className={`max-w-[85%] self-end whitespace-pre-wrap rounded-[5px] rounded-tr-none px-5 py-3 ${
-            turn.status === "answered" ? "bg-note-yellow/70 shadow-note" : "border border-dashed border-line text-sm text-ink-soft"
+          className={`max-w-[85%] self-end whitespace-pre-wrap rounded-[28px] rounded-tr-none px-5 py-3 ${
+            turn.status === "answered" ? "bg-note-yellow/70" : "border border-dashed border-line text-sm text-ink-soft"
           }`}
         >
           {turn.status === "answered" ? answerToText(turn) : turn.status === "skipped" ? "건너뛰었어요" : "잘 모르겠어요"}
@@ -434,7 +433,7 @@ function AnswerInput({ turn, onSubmit }: { turn: InterviewTurn; onSubmit: (a: An
   const textRef = useRef<HTMLTextAreaElement>(null);
 
   const toggle = (o: string) => setChoices((c) => (c.includes(o) ? c.filter((x) => x !== o) : [...c, o]));
-  const box = "rounded-[5px] border border-line bg-sheet/80 p-5";
+  const box = "rounded-[28px] bg-sheet/80 p-5";
 
   if (turn.format === "scale") {
     const [lo, hi] = turn.scaleLabels ?? ["낮음", "높음"];
