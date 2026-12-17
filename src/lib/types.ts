@@ -222,6 +222,12 @@ export interface SurpriseInsight {
   createdAt: string;
 }
 
+/** 나의 평가 쪽 근거: 내 기록에서 그대로 옮긴 말 (source 예: 좋았던 포인트, 한 줄 평, 답변) */
+export interface WorldViewEvidence {
+  source: string;
+  excerpt: string;
+}
+
 export interface WorldView {
   recordId: string;
   confirmedTitle: string;
@@ -234,10 +240,11 @@ export interface WorldView {
   sources: { title: string; url: string }[];
   confidence: "high" | "low";
   comparison: {
-    overlap: { text: string; evidence: string[] }[];
+    overlap: { text: string; evidence: WorldViewEvidence[] }[];
     onlyWorld: string[];
-    onlyMe: { text: string; evidence: string[] }[];
-    myPerspective: { text: string; evidence: string[] };
+    onlyMe: { text: string; evidence: WorldViewEvidence[] }[];
+    /** 근거가 확인되지 않으면 text 가 빈 문자열 */
+    myPerspective: { text: string; evidence: WorldViewEvidence[] };
   };
   fetchedAt: string;
 }

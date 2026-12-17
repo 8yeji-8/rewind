@@ -44,7 +44,10 @@ export const QUESTION_RULES = `좋은 질문 규칙:
 export class AiUnavailable extends Error {}
 
 let client: Anthropic | null = null;
-function getClient() {
+export function modelName() {
+  return process.env.ANTHROPIC_MODEL?.trim() || DEFAULT_MODEL;
+}
+export function getClient() {
   if (!aiConfigured()) throw new AiUnavailable("no-key");
   client ??= new Anthropic();
   return client;
@@ -62,7 +65,7 @@ export async function askJson<T>(opts: {
   maxTokens?: number;
 }): Promise<T | null> {
   const anthropic = getClient();
-  const model = process.env.ANTHROPIC_MODEL?.trim() || DEFAULT_MODEL;
+  const model = modelName();
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await anthropic.messages.parse({
