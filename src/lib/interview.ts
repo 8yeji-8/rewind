@@ -1,5 +1,5 @@
 // 심층 기록 인터뷰의 공통 규칙 (브라우저와 서버 라우트가 함께 씁니다)
-import type { PointDirection } from "./constants";
+import { baseLabel, groupOfPoint, type PointDirection } from "./constants";
 import type { InterviewTurn, RewindRecord } from "./types";
 
 export type QuestionType = InterviewTurn["questionType"];
@@ -25,7 +25,18 @@ export type Slot = {
   format: QuestionFormat;
   /** "잘 모르겠어요"가 반복돼서 쉬운 형식 위주로 묻는 중 (3차 S3) */
   easy?: boolean;
+  /** 이름을 바꾼 기본 포인트의 원래 이름 (고정 질문 찾기용, 3차 M1) */
+  pointBase?: string;
+  /** 포인트 그룹. 직접 만든 포인트는 이름과 그룹만 AI에게 보내요 (3차 M1) */
+  pointGroup?: string;
 };
+
+/** 포인트의 원래 이름·그룹 (마이페이지 칩 목록 기준) */
+function pointMeta(point?: string) {
+  if (!point) return {};
+  const base = baseLabel("point", point);
+  return { ...(base !== point ? { pointBase: base } : {}), pointGroup: groupOfPoint(point) };
+}
 
 /** 서버에 보내는 기록 요약 (AI가 참고할 내용) */
 export type InterviewContext = {
@@ -93,10 +104,10 @@ export function planSlots(record: RewindRecord): Slot[] {
   const slots: Slot[] = [];
   for (let i = 0; i < mainCount; i++) {
     const target = pool.length ? pool[i % pool.length] : undefined;
-    slots.push({ questionType: "main", point: target?.point, side: target?.side, format: formats[i] });
+    slots.push({ questionType: "main", point: target?.point, side: target?.side, format: formats[i], ...pointMeta(target?.point) });
   }
   if (disliked.length && direction !== "liked") {
-    slots.push({ questionType: "improvement", point: disliked[0], side: "disliked", format: "open" });
+    slots.push({ questionType: "improvement", point: disliked[0], side: "disliked", format: "open", ...pointMeta(disliked[0]) });
   }
   slots.push({ questionType: "counter", format: "open" });
   return slots;

@@ -59,5 +59,5 @@ export async function fetchAiStatus(): Promise<boolean> {
 
 /** AI 버튼이 꺼져 있을 때 보여 줄 안내 문장 */
 export function aiNeedText() {
-  return aiBlock === "passcode" ? "AI 기능 비밀번호를 입력해 주세요. (설정에서 입력)" : "AI 연결이 필요해요. 설정에서 API 키를 확인해 주세요.";
+  return aiBlock === "passcode" ? "AI 기능 비밀번호를 입력해 주세요. (마이페이지에서 입력)" : "AI 연결이 필요해요. 마이페이지에서 API 키를 확인해 주세요.";
 }

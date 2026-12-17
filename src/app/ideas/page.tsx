@@ -10,7 +10,7 @@ import { IdeaDetail, IdeaEditor } from "@/components/ideas/IdeaPanels";
 import { SidePanel } from "@/components/ideas/SidePanel";
 import { Button, IndexTabs, PageHeader } from "@/components/ui";
 import { groupBy } from "@/lib/archive";
-import { ALL_POINTS, CONTENT_TYPES } from "@/lib/constants";
+import { useChips } from "@/lib/chips";
 import { db } from "@/lib/db";
 import { IDEA_SORTS, IDEA_STATUSES, matchIdea, sortIdeas, type IdeaSort } from "@/lib/ideas";
 import { aiNeedText, fetchAiStatus } from "@/lib/interviewClient";
@@ -42,6 +42,7 @@ function Grid({ ideas, recordsById, selecting, selected, onCard }: { ideas: Idea
 
 function IdeasInner() {
   const params = useSearchParams();
+  const chips = useChips();
   const router = useRouter();
   const openId = params.get("id");
   const ideas = useLiveQuery(() => db.ideas.toArray(), []);
@@ -106,9 +107,9 @@ function IdeasInner() {
 
   const groups =
     group === "point"
-      ? groupBy(filtered, (i) => (i.points.length ? i.points : ["포인트 없음"]), [...ALL_POINTS])
+      ? groupBy(filtered, (i) => (i.points.length ? i.points : ["포인트 없음"]), chips.points.map((p) => p.label))
       : group === "type"
-        ? groupBy(filtered, (i) => (i.contentTypes.length ? i.contentTypes : ["종류 없음"]), [...CONTENT_TYPES])
+        ? groupBy(filtered, (i) => (i.contentTypes.length ? i.contentTypes : ["종류 없음"]), chips.contentTypes)
         : null;
 
   return (

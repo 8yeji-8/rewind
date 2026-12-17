@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
 import { Plus } from "lucide-react";
 import { Chip } from "@/components/ui";
-import { addCustomChip, db } from "@/lib/db";
+import { addChip } from "@/lib/chips";
 import type { NoteColor } from "@/lib/constants";
 import type { CustomChipKind } from "@/lib/types";
 
@@ -16,22 +15,17 @@ type Props = {
   colorOf?: (label: string) => NoteColor;
   /** 하나만 고르는 칩 (콘텐츠 종류) */
   single?: boolean;
-  /** "기타(직접 입력)"으로 만든 칩을 저장·표시할 종류. 없으면 직접 입력 칸을 숨깁니다 */
+  /** "기타(직접 입력)"으로 만든 칩을 마이페이지 칩 목록에 저장할 종류. 없으면 직접 입력 칸을 숨깁니다 */
   customKind?: CustomChipKind;
 };
 
 /** 칩 여러 개. 한 번 누르면 선택, 다시 누르면 해제. 끝에 "기타(직접 입력)" */
 export function ChipSelect({ options, selected, onChange, variant = "neutral", colorOf, single, customKind }: Props) {
-  const custom = useLiveQuery(
-    () => (customKind ? db.customChips.where("kind").equals(customKind).sortBy("createdAt") : []),
-    [customKind],
-  );
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
 
-  // 기본 목록 + 직접 추가한 칩 + (예전에 고른 값 중 목록에 없는 것)
+  // 마이페이지 칩 목록 + (예전에 고른 값 중 목록에 없는 것: 지운 칩도 기록에는 그대로 남아요)
   const all = [...options];
-  for (const c of custom ?? []) if (!all.includes(c.label)) all.push(c.label);
   for (const s of selected) if (!all.includes(s)) all.push(s);
 
   const toggle = (label: string) => {
@@ -42,7 +36,7 @@ export function ChipSelect({ options, selected, onChange, variant = "neutral", c
   const commit = async () => {
     const label = draft.trim();
     if (label && customKind) {
-      await addCustomChip(customKind, label);
+      await addChip(customKind, label);
       if (!selected.includes(label)) onChange(single ? [label] : [...selected, label]);
     }
     setDraft("");

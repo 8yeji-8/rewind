@@ -265,3 +265,22 @@ export interface MonthlyWrapped {
   generatedAt: string;
   recordCountAtGeneration: number;
 }
+
+// ───────── 3차 데이터 구조 ─────────
+
+/** 마이페이지 칩 관리 (M1). 기본 칩도 여기 들어 있고, 지우면 deleted 표시만 해요 (기본 칩 되돌리기용) */
+export interface ChipConfig {
+  id: string;
+  kind: CustomChipKind;
+  label: string;
+  /** 포인트 그룹 (이야기, 말과 글, 감각, 기획, 시대, 기타) */
+  group?: string;
+  /** 아쉬움 이유가 붙는 포인트 이름 (비어 있으면 공통) */
+  appliesToPoints?: string[];
+  order: number;
+  isDefault: boolean;
+  /** 기본 칩의 원래 이름 (이름을 바꿔도 색·질문은 원래 이름 기준) */
+  baseLabel?: string;
+  deleted: boolean;
+  createdAt: string;
+}

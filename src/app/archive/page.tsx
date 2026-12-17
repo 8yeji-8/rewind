@@ -12,7 +12,8 @@ import { EmptyShelf } from "@/components/archive/EmptyShelf";
 import { FolderView } from "@/components/archive/FolderView";
 import { PointView } from "@/components/archive/PointView";
 import { inputClass } from "@/components/record/Field";
-import { EMOTIONS, WATCH_STATUSES } from "@/lib/constants";
+import { WATCH_STATUSES } from "@/lib/constants";
+import { useChips } from "@/lib/chips";
 import { EMPTY_FILTER, MODE_LABELS, SORTS, applyFilter, applySort, type ArchiveFilter, type SortKey } from "@/lib/archive";
 import { db } from "@/lib/db";
 
@@ -28,6 +29,7 @@ const selectClass = "h-10 rounded-full border-[1.5px] border-transparent bg-shee
 
 function ArchiveContent() {
   const router = useRouter();
+  const chips = useChips();
   const params = useSearchParams();
   const view = params.get("view") ?? "all";
   const pointType = params.get("type") === "disliked" ? "disliked" : "liked";
@@ -51,7 +53,7 @@ function ArchiveContent() {
 
   const doneCount = records.filter((r) => r.status === "done").length;
   const draftCount = records.length - doneCount;
-  const emotionOptions = [...new Set([...EMOTIONS, ...records.flatMap((r) => r.emotions)])];
+  const emotionOptions = [...new Set([...chips.emotions, ...records.flatMap((r) => r.emotions)])];
   const filtering = JSON.stringify(filter) !== JSON.stringify(EMPTY_FILTER);
   const patch = (p: Partial<ArchiveFilter>) => setFilter((f) => ({ ...f, ...p }));
 

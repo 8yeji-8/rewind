@@ -1,4 +1,5 @@
 "use client";
+import { currentChipLabels } from "./chips";
 // 기록 상세 화면에서 분석 카드와 자유 기록 제안을 만들고 저장합니다.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -104,17 +105,18 @@ export function useAnalysis(record: RewindRecord | undefined | null, turns: Inte
       if (tried.current.has(key)) return;
       tried.current.add(key);
       setFreeState("working");
+      const chipLabels = await currentChipLabels();
       const res = await post<{
         unavailable?: boolean;
         error?: string;
         keyProblem?: boolean;
         points?: RewindRecord["points"];
         suggestions?: Omit<FreeSuggestions, "analyzedAt" | "basis" | "generatedBy">;
-      }>("/api/free/analyze", { title: record.title, contentType: record.contentType, freeText: record.freeText });
+      }>("/api/free/analyze", { title: record.title, contentType: record.contentType, freeText: record.freeText, points: chipLabels.points, emotions: chipLabels.emotions });
       const latest = await db.records.get(record.id);
       if (!latest) return;
       if (res?.unavailable) {
-        const { suggestions, points } = basicFreeSuggestions(latest);
+        const { suggestions, points } = basicFreeSuggestions(latest, chipLabels);
         await saveRecord(applyFreeSuggestions(latest, suggestions, points));
       } else if (res?.suggestions && res.points) {
         const suggestions: FreeSuggestions = { ...res.suggestions, analyzedAt: new Date().toISOString(), basis, generatedBy: "ai" };

@@ -14,16 +14,18 @@ import { RatingInput } from "@/components/record/RatingInput";
 import { RecommendedDirections } from "@/components/record/RecommendedDirections";
 import { SentenceStarters } from "@/components/record/SentenceStarters";
 import { firstBlank, type DirectionCard } from "@/lib/helpers";
-import { EMOTIONS, type PointDirection } from "@/lib/constants";
+import { type PointDirection } from "@/lib/constants";
+import { useChips } from "@/lib/chips";
 import { useRecordEditor } from "@/lib/useRecordEditor";
 import { celebrate } from "@/lib/toast";
 import { DeleteRecordButton } from "@/components/record/DeleteRecordButton";
 import type { RewindRecord } from "@/lib/types";
 
-const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 설정에서 데이터를 내보낸 뒤 정리해 주세요.";
+const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 마이페이지에서 데이터를 내보낸 뒤 정리해 주세요.";
 
 function QuickRecordEditor() {
   const router = useRouter();
+  const chips = useChips();
   const params = useSearchParams();
   const id = params.get("id");
   const { record, notFound, patch, complete, discard, savedAt, saveError, setSaveError } = useRecordEditor("quick", id, (newId) =>
@@ -130,7 +132,7 @@ function QuickRecordEditor() {
             </Field>
             <div ref={emotionRef}>
               <Field label="감정" optional hint="여러 개 골라도 돼요">
-                <ChipSelect options={EMOTIONS} selected={record.emotions} onChange={(emotions) => update({ emotions })} customKind="emotion" />
+                <ChipSelect options={chips.emotions} selected={record.emotions} onChange={(emotions) => update({ emotions })} customKind="emotion" />
               </Field>
             </div>
             {feelingOnly && (

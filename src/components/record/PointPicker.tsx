@@ -1,6 +1,7 @@
 "use client";
 
-import { noteColorOfPoint, orderedPoints, reasonsOfPoint, type PointDirection } from "@/lib/constants";
+import { noteColorOfPoint, type PointDirection } from "@/lib/constants";
+import { orderedPointsFor, reasonsFor, useChips } from "@/lib/chips";
 import type { RecordPoint } from "@/lib/types";
 import { ChipSelect } from "./ChipSelect";
 
@@ -16,7 +17,8 @@ type Props = {
  * 방향을 바꿔도 이미 고른 포인트는 지우지 않고 숨겨진 영역에 그대로 둡니다.
  */
 export function PointPicker({ direction, contentType, points, onChange }: Props) {
-  const options = orderedPoints(contentType);
+  const chips = useChips();
+  const options = orderedPointsFor(chips, contentType);
   const liked = points.filter((p) => p.type === "liked");
   const disliked = points.filter((p) => p.type === "disliked");
 
@@ -62,7 +64,7 @@ export function PointPicker({ direction, contentType, points, onChange }: Props)
                 <div key={p.point}>
                   <p className="mb-1.5 text-sm text-terracotta">{p.point}: 어떤 점이 아쉬웠나요?</p>
                   <ChipSelect
-                    options={reasonsOfPoint(p.point)}
+                    options={reasonsFor(chips, p.point)}
                     selected={p.reasons ?? []}
                     onChange={(r) => setReasons(p.point, r)}
                     customKind="reason"

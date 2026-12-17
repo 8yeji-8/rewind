@@ -15,7 +15,7 @@ export function EmptyShelf() {
         <div className="mx-6 h-3 bg-gradient-to-b from-line/40 to-transparent" />
       </div>
       <p className="text-lg font-semibold">아직 진열장이 비어 있어요</p>
-      <p className="mt-2 text-[15px] text-ink-soft">첫 기록을 남기면 여기에 표지로 쌓여요. 설정에서 샘플 기록을 불러와 둘러볼 수도 있어요.</p>
+      <p className="mt-2 text-[15px] text-ink-soft">첫 기록을 남기면 여기에 표지로 쌓여요. 마이페이지에서 샘플 기록을 불러와 둘러볼 수도 있어요.</p>
       <ButtonLink href="/record/quick" className="mt-6" icon={<Plus size={17} aria-hidden />}>
         첫 기록 남기기
       </ButtonLink>

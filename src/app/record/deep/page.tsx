@@ -15,15 +15,17 @@ import { PointPicker } from "@/components/record/PointPicker";
 import { RecommendedDirections } from "@/components/record/RecommendedDirections";
 import { db } from "@/lib/db";
 import type { DirectionCard } from "@/lib/helpers";
-import { EMOTIONS, type PointDirection } from "@/lib/constants";
+import { type PointDirection } from "@/lib/constants";
+import { useChips } from "@/lib/chips";
 import { useRecordEditor } from "@/lib/useRecordEditor";
 import { DeleteRecordButton } from "@/components/record/DeleteRecordButton";
 import type { RewindRecord } from "@/lib/types";
 
-const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 설정에서 데이터를 내보낸 뒤 정리해 주세요.";
+const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 마이페이지에서 데이터를 내보낸 뒤 정리해 주세요.";
 
 function DeepRecordStart() {
   const router = useRouter();
+  const chips = useChips();
   const params = useSearchParams();
   const id = params.get("id");
   const { record, notFound, patch, flush, discard, savedAt, saveError, setSaveError } = useRecordEditor("deep", id, (newId) =>
@@ -108,7 +110,7 @@ function DeepRecordStart() {
                 <RatingInput value={record.rating} onChange={(rating) => update({ rating })} />
               </Field>
               <Field label="감정" optional>
-                <ChipSelect options={EMOTIONS} selected={record.emotions} onChange={(emotions) => update({ emotions })} customKind="emotion" />
+                <ChipSelect options={chips.emotions} selected={record.emotions} onChange={(emotions) => update({ emotions })} customKind="emotion" />
               </Field>
               <Field label="한 줄 평" optional>
                 <AutoTextarea singleLine value={record.oneLiner ?? ""} onChange={(v) => update({ oneLiner: v || undefined })} aria-label="한 줄 평" />

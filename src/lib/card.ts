@@ -142,11 +142,11 @@ function sentenceWith(text: string, word: string) {
   return sentences(text).find((s) => s.includes(word));
 }
 
-export function basicFreeSuggestions(record: RewindRecord): { suggestions: FreeSuggestions; points: RewindRecord["points"] } {
+export function basicFreeSuggestions(record: RewindRecord, lists: { points: string[]; emotions: string[] } = { points: ALL_POINTS, emotions: EMOTIONS }): { suggestions: FreeSuggestions; points: RewindRecord["points"] } {
   const text = record.freeText ?? "";
   const evidence: Record<string, string> = {};
   const points: RewindRecord["points"] = [];
-  for (const point of ALL_POINTS) {
+  for (const point of lists.points) {
     const s = sentenceWith(text, point);
     if (!s) continue;
     const type = NEGATIVE.test(s) ? "disliked" : "liked";
@@ -154,7 +154,7 @@ export function basicFreeSuggestions(record: RewindRecord): { suggestions: FreeS
     evidence[`${type}:${point}`] = s;
   }
   const emotions: string[] = [];
-  for (const e of EMOTIONS) {
+  for (const e of lists.emotions) {
     const stem = (EMOTION_STEMS[e] ?? [e]).find((w) => text.includes(w));
     if (!stem) continue;
     emotions.push(e);

@@ -1,6 +1,7 @@
 "use client";
 
-import { CONTENT_TYPES, watchOptions } from "@/lib/constants";
+import { watchOptions } from "@/lib/constants";
+import { useChips } from "@/lib/chips";
 import type { RewindRecord, WatchStatus } from "@/lib/types";
 import { ChipSelect } from "./ChipSelect";
 import { CoverInput } from "./CoverInput";
@@ -21,6 +22,7 @@ type Props = {
 
 /** 모든 기록 모드에서 같이 쓰는 콘텐츠 정보 입력 영역 (지시서 6.1) */
 export function ContentInfoSection({ record, patch, onError, hideTitle, hidePhotos, linkInputId }: Props) {
+  const chips = useChips();
   return (
     <div className="flex flex-col gap-7">
       {!hideTitle && (
@@ -36,7 +38,7 @@ export function ContentInfoSection({ record, patch, onError, hideTitle, hidePhot
 
       <Field label="콘텐츠 종류" optional hint="고르지 않으면 '기타'로 저장돼요">
         <ChipSelect
-          options={[...CONTENT_TYPES]}
+          options={chips.contentTypes}
           selected={record.contentType ? [record.contentType] : []}
           onChange={(s) => {
             // 새 종류에 없는 감상 상태(예: 전시의 "하차")면 다녀옴·봤음 쪽으로 맞춰요

@@ -12,13 +12,13 @@ import { PointPicker } from "@/components/record/PointPicker";
 import { QuoteEditor } from "@/components/record/QuoteEditor";
 import { RatingInput } from "@/components/record/RatingInput";
 import { SaveBar } from "@/components/record/SaveBar";
-import { EMOTIONS } from "@/lib/constants";
+import { useChips } from "@/lib/chips";
 import { newId } from "@/lib/db";
 import { useRecordEditor } from "@/lib/useRecordEditor";
 import { celebrate } from "@/lib/toast";
 import { DeleteRecordButton } from "@/components/record/DeleteRecordButton";
 
-const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 설정에서 데이터를 내보낸 뒤 정리해 주세요.";
+const QUOTA_MESSAGE = "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 마이페이지에서 데이터를 내보낸 뒤 정리해 주세요.";
 
 function Fold({ title, hint, open, onToggle, children }: { title: string; hint?: string; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
@@ -37,6 +37,7 @@ function Fold({ title, hint, open, onToggle, children }: { title: string; hint?:
 
 function FreeRecordEditor() {
   const router = useRouter();
+  const chips = useChips();
   const params = useSearchParams();
   const id = params.get("id");
   const { record, notFound, patch, complete, discard, savedAt, saveError, setSaveError } = useRecordEditor("free", id, (newRecordId) =>
@@ -148,7 +149,7 @@ function FreeRecordEditor() {
               <RatingInput value={record.rating} onChange={(rating) => patch({ rating })} />
             </Field>
             <Field label="감정" optional>
-              <ChipSelect options={EMOTIONS} selected={record.emotions} onChange={(emotions) => patch({ emotions })} customKind="emotion" />
+              <ChipSelect options={chips.emotions} selected={record.emotions} onChange={(emotions) => patch({ emotions })} customKind="emotion" />
             </Field>
             <PointPicker direction="both" contentType={record.contentType} points={record.points} onChange={(points) => patch({ points })} />
             <p className="text-xs text-ink-soft">고르지 않아도 괜찮아요. 저장하면 글을 읽고 좋았던 점과 아쉬웠던 점을 제안해 드려요.</p>

@@ -14,7 +14,7 @@ const Schema = z.object({
 
 /** 자유 기록 제안 (원문은 절대 고치지 않음). 키가 없으면 unavailable → 브라우저가 간단 제안 */
 export async function POST(req: Request) {
-  let body: { title: string; contentType?: string; freeText: string };
+  let body: { title: string; contentType?: string; freeText: string; points?: unknown; emotions?: unknown };
   try {
     body = await req.json();
     if (typeof body?.freeText !== "string") throw new Error();
@@ -22,6 +22,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "잘못된 요청이에요." }, { status: 400 });
   }
   if (!aiConfigured()) return NextResponse.json({ unavailable: true });
+  // 마이페이지에서 바꾼 칩 목록 (없거나 이상하면 기본 목록)
+  const labels = (v: unknown, fallback: string[]) =>
+    Array.isArray(v) && v.length && v.length <= 80 && v.every((x) => typeof x === "string" && x.trim() && x.length <= 30) ? (v as string[]) : fallback;
+  const POINTS = labels(body.points, ALL_POINTS);
+  const EMOS = labels(body.emotions, EMOTIONS);
   const text = body.freeText;
   const inText = (s?: string) => !!s && s.trim().length >= 2 && text.includes(s.trim());
 
@@ -30,8 +35,8 @@ export async function POST(req: Request) {
       system: `${COMMON_RULES}
 
 지금 할 일: 사용자가 쓴 자유 기록 원문을 읽고, 원문에 드러난 것만 '제안'합니다. 사용자가 확인하기 전까지는 제안일 뿐입니다.
-- 포인트는 다음 목록에서만 고릅니다: ${ALL_POINTS.join(", ")}
-- 감정은 다음 목록에서만 고릅니다: ${EMOTIONS.join(", ")}
+- 포인트는 다음 목록에서만 고릅니다: ${POINTS.join(", ")}
+- 감정은 다음 목록에서만 고릅니다: ${EMOS.join(", ")}
 - 모든 제안에는 원문에서 글자 그대로 옮긴 근거 구절을 붙입니다. 원문에 근거가 없으면 제안하지 않습니다.
 - 각 목록은 최대 3개까지. 확실한 것만.
 - 제목이 이미 있으면 suggested_title 은 null 입니다.`,
@@ -44,18 +49,18 @@ export async function POST(req: Request) {
     const evidence: Record<string, string> = {};
     const points: { point: string; type: "liked" | "disliked"; reasons?: string[]; confirmed: false }[] = [];
     for (const p of result.liked_points.slice(0, 3)) {
-      if (!ALL_POINTS.includes(p.point) || !inText(p.evidence)) continue;
+      if (!POINTS.includes(p.point) || !inText(p.evidence)) continue;
       points.push({ point: p.point, type: "liked", confirmed: false });
       evidence[`liked:${p.point}`] = p.evidence.trim();
     }
     for (const p of result.disliked_points.slice(0, 3)) {
-      if (!ALL_POINTS.includes(p.point) || !inText(p.evidence)) continue;
+      if (!POINTS.includes(p.point) || !inText(p.evidence)) continue;
       points.push({ point: p.point, type: "disliked", reasons: p.reasons.slice(0, 3), confirmed: false });
       evidence[`disliked:${p.point}`] = p.evidence.trim();
     }
     const emotions: string[] = [];
     for (const e of result.emotions.slice(0, 3)) {
-      if (!EMOTIONS.includes(e.emotion) || !inText(e.evidence)) continue;
+      if (!EMOS.includes(e.emotion) || !inText(e.evidence)) continue;
       emotions.push(e.emotion);
       evidence[`emotion:${e.emotion}`] = e.evidence.trim();
     }

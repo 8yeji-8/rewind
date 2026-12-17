@@ -10,7 +10,7 @@ const NAV = [
   { href: "/archive", label: "아카이브" },
   { href: "/taste-map", label: "취향 지도" },
   { href: "/ideas", label: "아이디어 서랍" },
-  { href: "/settings", label: "설정" },
+  { href: "/settings", label: "마이페이지" },
 ];
 
 const MODES = [

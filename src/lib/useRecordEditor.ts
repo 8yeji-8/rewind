@@ -68,7 +68,7 @@ export function useRecordEditor(mode: RewindRecord["mode"], id: string | null, o
     } catch (e) {
       setSaveError(
         e instanceof DOMException && e.name === "QuotaExceededError"
-          ? "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 설정에서 데이터를 내보낸 뒤 정리해 주세요."
+          ? "브라우저 저장 공간이 부족해요. 사진을 줄이거나, 마이페이지에서 데이터를 내보낸 뒤 정리해 주세요."
           : "저장하지 못했어요. 잠시 후 다시 시도해 주세요.",
       );
       return null;

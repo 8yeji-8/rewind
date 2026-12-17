@@ -44,7 +44,7 @@ export function slotInstruction(req: QuestionRequest) {
     DIRECTION_GUIDE[req.context.direction],
     TYPE_GUIDE[slot.questionType],
     slot.point
-      ? `이번 질문은 '${slot.point}' 포인트(${slot.side === "disliked" ? "아쉬웠던 쪽" : "좋았던 쪽"})에 대해 묻습니다.`
+      ? `이번 질문은 '${slot.point}' 포인트(${slot.side === "disliked" ? "아쉬웠던 쪽" : "좋았던 쪽"}${slot.pointGroup ? `, '${slot.pointGroup}' 그룹` : ""})에 대해 묻습니다.`
       : "특정 포인트 없이 감상 전체에 대해 묻습니다.",
     `질문 형식: ${FORMAT_GUIDE[slot.format]}`,
   ];
