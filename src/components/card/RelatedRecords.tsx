@@ -61,6 +61,7 @@ function Evidence({ link, me, other }: { link: RecordLink; me: RewindRecord; oth
 function LinkRow({ link, me, other }: { link: RecordLink; me: RewindRecord; other: RewindRecord }) {
   const [open, setOpen] = useState(false);
   const when = relativeWhen(other.experiencedAt, me.experiencedAt);
+  const rewatch = link.linkType === "rewatch";
   return (
     <li className="rounded-[22px] bg-sheet p-4">
       <div className="flex gap-4">
@@ -78,11 +79,11 @@ function LinkRow({ link, me, other }: { link: RecordLink; me: RewindRecord; othe
               <Link href={`/record/${other.id}`} className="underline decoration-1 underline-offset-4 hover:decoration-2">
                 {other.title}
               </Link>
-              {josa(other.title, "과", "와").slice(other.title.length)} 이어져요.
+              {rewatch ? "," : `${josa(other.title, "과", "와").slice(other.title.length)} 이어져요.`}
             </span>{" "}
-            {link.reason}
+            {rewatch ? "같은 작품을 다시 보고 남긴 기록이에요." : link.reason}
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {!rewatch && <div className="mt-3 flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
@@ -109,7 +110,7 @@ function LinkRow({ link, me, other }: { link: RecordLink; me: RewindRecord; othe
                 </button>
               </>
             )}
-          </div>
+          </div>}
           {open && <Evidence link={link} me={me} other={other} />}
         </div>
       </div>
@@ -131,10 +132,14 @@ export function RelatedRecords({ record, aiReady }: { record: RewindRecord; aiRe
 
   if (!links || !others || analyzedCount === undefined || !isAnalyzable(record)) return null;
 
-  const shown = links
-    .filter((l) => l.feedback !== "disagree" && others.has(otherId(l, record.id)))
+  const visible = links.filter((l) => l.feedback !== "disagree" && others.has(otherId(l, record.id)));
+  // "다시 본 기록"은 AI 판정 없이 늘 보여 주고, AI가 찾은 연결은 그 아래 최대 2개
+  const rewatch = visible.filter((l) => l.linkType === "rewatch").sort((a, b) => others.get(otherId(b, record.id))!.experiencedAt.localeCompare(others.get(otherId(a, record.id))!.experiencedAt));
+  const aiLinks = visible
+    .filter((l) => l.linkType !== "rewatch")
     .sort((a, b) => Number(b.feedback === "agree") - Number(a.feedback === "agree") || b.createdAt.localeCompare(a.createdAt))
     .slice(0, SHOW_LINKS);
+  const shown = [...rewatch, ...aiLinks];
   const tooFew = analyzedCount < MIN_ANALYZED;
   const used = runsToday(record.id);
 
@@ -159,7 +164,7 @@ export function RelatedRecords({ record, aiReady }: { record: RewindRecord; aiRe
           className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-ink-soft hover:bg-ink/5 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RefreshCw size={14} aria-hidden className={state === "working" ? "animate-spin" : ""} />
-          {shown.length ? "연결 다시 찾기" : "연결 찾기"}
+          {aiLinks.length ? "연결 다시 찾기" : "연결 찾기"}
         </button>
       </div>
       <p className="mt-1 text-xs font-medium text-ink-soft">작품 정보가 아니라, 두 기록에서 내가 한 말이 닮은 곳을 이어요.</p>

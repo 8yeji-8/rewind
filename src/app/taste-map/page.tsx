@@ -7,6 +7,7 @@ import { RefreshCw } from "lucide-react";
 import { Button, IndexTabs, PageHeader } from "@/components/ui";
 import { inputClass } from "@/components/record/Field";
 import { SurpriseNotes } from "@/components/taste/SurpriseNotes";
+import { DeepRecordNotice } from "@/components/taste/DeepRecordNotice";
 import { hashText } from "@/lib/card";
 import { CONTENT_TYPES } from "@/lib/constants";
 import { db } from "@/lib/db";
@@ -315,6 +316,7 @@ export default function TasteMapPage() {
         <div className="mb-6">
           <SurpriseNotes all={all} />
         </div>
+        <DeepRecordNotice all={all} />
         {empty ? (
           <div className="flex h-[280px] items-center justify-center rounded-[36px] bg-sheet text-center text-[15px] font-medium text-ink-soft">
             기록이 {MAP_MIN_RECORDS}개 이상이면 지도가 그려져요.

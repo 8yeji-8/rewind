@@ -49,6 +49,14 @@ export interface RewindRecord {
   isSample?: boolean;
   /** 의외의 취향에 단 답 (2차) */
   surpriseMemo?: { text: string; createdAt: string };
+  /** 3차 S1: 1분 기록 다시 묻기. dismissed = "괜찮아요", done = 인터뷰로 이어감 */
+  followUpPrompt?: { status: "dismissed" | "done"; at: string };
+  /** 3차 S2: 다시 본 기록. 바로 이전 기록 id */
+  revisitOf?: string;
+  /** 3차 S2: 같은 작품 기록 묶음 id (묶음의 첫 기록 id) */
+  revisitGroupId?: string;
+  /** 3차 S2: "다시 본 기록으로 이을까요?"에 답했는지 (따로 둘게요 = separate) */
+  revisitDecision?: "linked" | "separate";
   createdAt: string;
   updatedAt: string;
 }
@@ -188,7 +196,7 @@ export interface Idea {
   updatedAt: string;
 }
 
-export type RecordLinkType = "same_point" | "character" | "narrative" | "emotion" | "mood" | "same_dislike" | "idea";
+export type RecordLinkType = "same_point" | "character" | "narrative" | "emotion" | "mood" | "same_dislike" | "idea" | "rewatch";
 
 /** 작품 연결 (양방향: recordAId 와 recordBId 어느 쪽에서도 찾음) */
 export interface RecordLink {

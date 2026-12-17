@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
+import { getSettings } from "./prefs";
 import type {
   AnalysisCard, CustomChip, CustomChipKind, Folder, Idea, ImageBlob, InterviewTurn, MonthlyWrapped, RecordLink,
   RewindRecord, SurpriseInsight, TasteSentenceCache, WorldView,
@@ -53,13 +54,15 @@ export function today() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** 새 기록의 기본값 */
+/** 새 기록의 기본값 (포인트 기록 방향·분석하지 않기는 마이페이지 기본값 설정을 따라요) */
 export function emptyRecord(mode: RewindRecord["mode"]): RewindRecord {
   const now = new Date().toISOString();
+  const settings = getSettings();
   return {
     id: newId(),
     mode,
-    pointDirection: mode === "free" ? undefined : "liked",
+    pointDirection: mode === "free" ? undefined : settings.defaultPointDirection,
+    ...(mode === "free" && settings.defaultNoAnalysisForFree ? { noAnalysis: true } : {}),
     status: "draft",
     title: "",
     experiencedAt: today(),

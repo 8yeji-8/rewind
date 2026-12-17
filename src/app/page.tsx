@@ -8,6 +8,7 @@ import { MODE_LABELS, recordHref } from "@/lib/archive";
 import { useCoverTheme } from "@/lib/coverColor";
 import { db } from "@/lib/db";
 import { loadSamples } from "@/lib/sampleData";
+import { FollowUpPrompts } from "@/components/home/FollowUpPrompts";
 import type { RewindRecord } from "@/lib/types";
 
 const MODES = [
@@ -162,6 +163,8 @@ export default function HomePage() {
               ))}
             </>
           )}
+
+          <FollowUpPrompts />
 
           {seed && (
             <Link href={`/record/${seed.record.id}`} className="flex flex-col gap-2 rounded-[24px] bg-forest px-5 py-4 text-mint">
