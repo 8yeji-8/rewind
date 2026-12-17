@@ -19,6 +19,7 @@ import { AnalysisCardView } from "@/components/card/AnalysisCardView";
 import { RelatedRecords } from "@/components/card/RelatedRecords";
 import { WorldViewSection } from "@/components/card/WorldViewSection";
 import { FreeSuggestions } from "@/components/card/FreeSuggestions";
+import { RevisitAsk, RevisitSection } from "@/components/card/RevisitSection";
 import { RefreshCw } from "lucide-react";
 import type { InterviewTurn, RewindRecord } from "@/lib/types";
 
@@ -229,6 +230,9 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               </p>
             ) : null}
           </div>
+
+          <RevisitAsk record={record} />
+          <RevisitSection record={record} />
 
           {keyProblem && (
             <p className="mb-4 rounded-2xl border border-line bg-note-yellow/50 px-4 py-3 text-sm">API 키가 올바르지 않아요. 키를 다시 확인해 주세요.</p>

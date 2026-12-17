@@ -8,6 +8,7 @@ import { MODE_LABELS, recordHref } from "@/lib/archive";
 import { useCoverTheme } from "@/lib/coverColor";
 import { db } from "@/lib/db";
 import { loadSamples } from "@/lib/sampleData";
+import { FollowUpPrompts } from "@/components/home/FollowUpPrompts";
 import type { RewindRecord } from "@/lib/types";
 
 const MODES = [
@@ -39,7 +40,7 @@ function SampleTour() {
         먼저 둘러보세요
       </p>
       <p className="text-[15px] font-medium leading-relaxed text-sheet/75">
-        가상의 작품으로 만든 기록을 불러와 분석 카드, 취향 지도, 아이디어 서랍, 이어지는 기록을 바로 볼 수 있어요. 직접 쓴 기록과 함께 둘 수 있고, 설정에서 언제든 지울 수 있어요.
+        가상의 작품으로 만든 기록을 불러와 분석 카드, 취향 지도, 아이디어 서랍, 이어지는 기록을 바로 볼 수 있어요. 직접 쓴 기록과 함께 둘 수 있고, 마이페이지에서 언제든 지울 수 있어요.
       </p>
       <button
         type="button"
@@ -162,6 +163,8 @@ export default function HomePage() {
               ))}
             </>
           )}
+
+          <FollowUpPrompts />
 
           {seed && (
             <Link href={`/record/${seed.record.id}`} className="flex flex-col gap-2 rounded-[24px] bg-forest px-5 py-4 text-mint">

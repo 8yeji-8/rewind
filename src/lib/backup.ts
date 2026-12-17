@@ -1,14 +1,15 @@
 "use client";
 // 전체 데이터 내보내기·가져오기 (JSON 파일). 이미지도 글자로 바꿔 함께 담습니다.
 import { db } from "./db";
+import { ensureChips } from "./chips";
 import type {
-  AnalysisCard, CustomChip, Folder, Idea, InterviewTurn, MonthlyWrapped, RecordLink, RewindRecord, SurpriseInsight, TasteSentenceCache, WorldView,
+  AnalysisCard, ChipConfig, CustomChip, Folder, Idea, InterviewTurn, MonthlyWrapped, RecordLink, RewindRecord, SurpriseInsight, TasteSentenceCache, WorldView,
 } from "./types";
 
 type Backup = {
   app: "rewind";
-  /** 1: 1차 파일, 2: 2차 표까지 담은 파일 (1 파일도 그대로 가져올 수 있어요) */
-  version: 1 | 2;
+  /** 1: 1차 파일, 2: 2차 표까지, 3: 칩 관리까지 담은 파일 (예전 파일도 그대로 가져올 수 있어요) */
+  version: 1 | 2 | 3;
   exportedAt: string;
   records: RewindRecord[];
   interviewTurns: InterviewTurn[];
@@ -21,6 +22,7 @@ type Backup = {
   surpriseInsights?: SurpriseInsight[];
   worldViews?: WorldView[];
   monthlyWrapped?: MonthlyWrapped[];
+  chipConfigs?: ChipConfig[];
   images: { id: string; dataUrl: string; createdAt: string }[];
 };
 
@@ -41,7 +43,7 @@ export async function exportAll() {
   const images = await db.images.toArray();
   const data: Backup = {
     app: "rewind",
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     records: await db.records.toArray(),
     interviewTurns: await db.interviewTurns.toArray(),
@@ -54,6 +56,7 @@ export async function exportAll() {
     surpriseInsights: await db.surpriseInsights.toArray(),
     worldViews: await db.worldViews.toArray(),
     monthlyWrapped: await db.monthlyWrapped.toArray(),
+    chipConfigs: await db.chipConfigs.toArray(),
     images: await Promise.all(images.map(async (i) => ({ id: i.id, createdAt: i.createdAt, dataUrl: await blobToDataUrl(i.blob) }))),
   };
   const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
@@ -92,7 +95,7 @@ export async function importAll(data: Backup, mode: ImportMode) {
   const images = await Promise.all((data.images ?? []).map(async (i) => ({ id: i.id, createdAt: i.createdAt, blob: await dataUrlToBlob(i.dataUrl) })));
   const tables = [
     db.records, db.interviewTurns, db.cards, db.folders, db.customChips, db.tasteSentences, db.images,
-    db.ideas, db.recordLinks, db.surpriseInsights, db.worldViews, db.monthlyWrapped,
+    db.ideas, db.recordLinks, db.surpriseInsights, db.worldViews, db.monthlyWrapped, db.chipConfigs,
   ];
   let skippedRecords = 0;
   await db.transaction("rw", tables, async () => {
@@ -125,7 +128,10 @@ export async function importAll(data: Backup, mode: ImportMode) {
     await put(db.surpriseInsights, data.surpriseInsights, (i) => i.id, (i) => i.recordId);
     await put(db.worldViews, data.worldViews, (w) => w.recordId, (w) => w.recordId);
     await put(db.monthlyWrapped, data.monthlyWrapped, (m) => m.monthKey);
+    await put(db.chipConfigs, data.chipConfigs, (c) => c.id);
   });
+  // 예전 파일의 직접 만든 칩(customChips)은 칩 목록으로 옮기고, 비어 있으면 기본 칩을 채워요
+  await ensureChips();
   return { records: data.records.length - skippedRecords, skipped: skippedRecords, images: images.length };
 }
 

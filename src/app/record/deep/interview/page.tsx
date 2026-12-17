@@ -13,7 +13,7 @@ import { noteColorOfPoint } from "@/lib/constants";
 import { db, newId, saveRecord } from "@/lib/db";
 import { firstBlank } from "@/lib/helpers";
 import { josa } from "@/lib/josa";
-import { answerToText, buildContext, planSlots, type QuestionSpec, type Slot } from "@/lib/interview";
+import { answerToText, buildContext, easySlot, isEasyMode, planSlots, type QuestionSpec, type Slot } from "@/lib/interview";
 import { KEY_PROBLEM_EVENT, aiNeedText, checkFollowUp, fetchAiStatus, fetchEasier, fetchQuestion } from "@/lib/interviewClient";
 import { useImageUrl } from "@/lib/useImageUrl";
 import { celebrate } from "@/lib/toast";
@@ -93,7 +93,7 @@ function InterviewScreen() {
       setBusy("다음 질문을 고르고 있어요");
       const spec = await fetchQuestion({
         context: buildContext(rec, all),
-        slot: plan[next],
+        slot: easySlot(plan, next, all),
         exclude: all.map((t) => t.question),
         index: next,
         total: plan.length,
@@ -159,6 +159,7 @@ function InterviewScreen() {
 
       const canFollowUp =
         turn.format === "open" &&
+        !isEasyMode(all) &&
         turn.questionType !== "follow_up" &&
         turn.questionType !== "counter" &&
         !all.some((t) => t.slot === turn.slot && t.questionType === "follow_up");

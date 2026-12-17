@@ -7,8 +7,9 @@ import { RefreshCw } from "lucide-react";
 import { Button, IndexTabs, PageHeader } from "@/components/ui";
 import { inputClass } from "@/components/record/Field";
 import { SurpriseNotes } from "@/components/taste/SurpriseNotes";
+import { DeepRecordNotice } from "@/components/taste/DeepRecordNotice";
 import { hashText } from "@/lib/card";
-import { CONTENT_TYPES } from "@/lib/constants";
+import { useChips } from "@/lib/chips";
 import { db } from "@/lib/db";
 import {
   MAP_MIN_RECORDS,
@@ -283,14 +284,15 @@ function Sentences({ taste, all, fkey }: { taste: Taste; all: RewindRecord[]; fk
 
 export default function TasteMapPage() {
   const all = useLiveQuery(() => db.records.toArray(), []);
+  const chips = useChips();
   const [period, setPeriod] = useState<Period>("all");
   const [contentType, setContentType] = useState("");
   const filter: TasteFilter = { period, contentType };
   const taste = useMemo(() => (all ? computeTaste(all, { period, contentType }) : null), [all, period, contentType]);
   const types = useMemo(() => {
     const used = new Set((all ?? []).filter((r) => r.status === "done").map((r) => r.contentType ?? "기타"));
-    return [...CONTENT_TYPES.filter((t) => used.has(t)), ...[...used].filter((t) => !(CONTENT_TYPES as readonly string[]).includes(t))];
-  }, [all]);
+    return [...chips.contentTypes.filter((t) => used.has(t)), ...[...used].filter((t) => !chips.contentTypes.includes(t))];
+  }, [all, chips.contentTypes]);
 
   if (!all || !taste) return <p className="text-ink-soft">불러오는 중이에요…</p>;
   const empty = taste.records.length < MAP_MIN_RECORDS;
@@ -315,6 +317,7 @@ export default function TasteMapPage() {
         <div className="mb-6">
           <SurpriseNotes all={all} />
         </div>
+        <DeepRecordNotice all={all} />
         {empty ? (
           <div className="flex h-[280px] items-center justify-center rounded-[36px] bg-sheet text-center text-[15px] font-medium text-ink-soft">
             기록이 {MAP_MIN_RECORDS}개 이상이면 지도가 그려져요.

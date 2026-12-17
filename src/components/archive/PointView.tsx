@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { ALL_POINTS } from "@/lib/constants";
+import { useChips } from "@/lib/chips";
 import { groupBy } from "@/lib/archive";
 import { josa } from "@/lib/josa";
 import type { RewindRecord } from "@/lib/types";
@@ -18,10 +18,11 @@ type Props = {
 
 /** 포인트별: "가사가 좋았던 기록" 같은 구역. 좋았던/아쉬웠던 전환 */
 export function PointView({ records, type, onTypeChange, focusPoint }: Props) {
+  const chips = useChips();
   const groups = groupBy(
     records,
     (r) => [...new Set(r.points.filter((p) => p.type === type).map((p) => p.point))],
-    ALL_POINTS,
+    chips.points.map((p) => p.label),
   );
 
   useEffect(() => {

@@ -6,7 +6,8 @@ import { Plus, Search, Trash2, X } from "lucide-react";
 import { RecordCover } from "@/components/archive/RecordCover";
 import { inputClass, textareaClass } from "@/components/record/Field";
 import { Button, Chip, Dialog } from "@/components/ui";
-import { ALL_POINTS, noteColorOfPoint } from "@/lib/constants";
+import { noteColorOfPoint } from "@/lib/constants";
+import { useChips } from "@/lib/chips";
 import { IDEA_STATUSES, addIdea, addMemo, contentTypesOf, deleteIdea, formatDate, pointsOf, updateIdea } from "@/lib/ideas";
 import { toast } from "@/lib/toast";
 import type { Idea, RewindRecord } from "@/lib/types";
@@ -210,7 +211,9 @@ export function IdeaEditor({ records, onSaved }: { records: RewindRecord[]; onSa
     return records.filter((r) => !linked.some((l) => l.id === r.id) && [r.title, r.creator].filter(Boolean).join(" ").toLowerCase().includes(q)).slice(0, 6);
   }, [query, records, linked]);
 
-  const choosePoints = useMemo(() => [...new Set([...pointsOf(linked), ...ALL_POINTS])], [linked]);
+  const chips = useChips();
+  const allPoints = chips.points.map((p) => p.label);
+  const choosePoints = [...new Set([...pointsOf(linked), ...allPoints])];
 
   const link = (r: RewindRecord) => {
     const next = [...linked, r];

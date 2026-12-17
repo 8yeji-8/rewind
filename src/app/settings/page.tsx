@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { CheckCircle2, Download, KeyRound, Lock, Upload, XCircle } from "lucide-react";
 import { Button, Card, Dialog, PageHeader } from "@/components/ui";
@@ -10,6 +9,8 @@ import { getPasscode, setPasscode } from "@/lib/passcode";
 import { inputClass } from "@/components/record/Field";
 import { db } from "@/lib/db";
 import { loadSamples, removeSamples } from "@/lib/sampleData";
+import { ChipManager } from "@/components/mypage/ChipManager";
+import { DefaultsCard, OtherCard, PrivacyCard } from "@/components/mypage/MyPageCards";
 
 type KeyStatus = { configured: boolean; keySet?: boolean; passcodeRequired?: boolean; passcodeOk?: boolean; model?: string; ok?: boolean; problem?: string };
 
@@ -156,7 +157,7 @@ function BackupCard() {
       </p>
       <p className="mb-4 rounded-[18px] bg-paper px-4 py-3 text-sm text-ink-soft">
         브라우저 저장은 <b className="text-ink">주소마다 따로</b>예요. 내 컴퓨터(localhost)에서 쓴 기록은 배포한 주소에서 자동으로 보이지 않아요. localhost에서 <b className="text-ink">내보내기</b> → 배포한
-        주소의 설정에서 <b className="text-ink">가져오기</b>로 옮겨 주세요.
+        주소의 마이페이지에서 <b className="text-ink">가져오기</b>로 옮겨 주세요.
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <Button
@@ -247,8 +248,10 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="설정" description="AI 연결 상태, 데이터 내보내기와 가져오기, 샘플 기록을 관리해요." />
+      <PageHeader title="마이페이지" description="칩과 기본값을 내 방식대로 바꾸고, AI 연결 상태와 데이터를 관리해요." />
       <div className="flex flex-col gap-6">
+        <ChipManager />
+        <DefaultsCard />
         <ApiKeyCard />
         <BackupCard />
         <Card title="샘플 기록">
@@ -277,9 +280,8 @@ export default function SettingsPage() {
             <span className="ml-3 text-sm text-ink-soft">{msg ?? (sampleCount ? `지금 샘플 기록 ${sampleCount}개가 있어요.` : "")}</span>
           </div>
         </Card>
-        <p className="text-sm text-ink-soft">
-          <Link href="/design" className="underline underline-offset-4 hover:text-ink">공통 디자인 요소 미리보기</Link>
-        </p>
+        <PrivacyCard />
+        <OtherCard />
       </div>
     </>
   );

@@ -12,6 +12,7 @@ export const LINK_TYPE_LABEL: Record<RecordLinkType, string> = {
   mood: "비슷한 분위기",
   same_dislike: "같은 아쉬움",
   idea: "이어지는 아이디어",
+  rewatch: "다시 본 기록",
 };
 
 /** 연결에 쓰는 기록: 저장을 마쳤고 "분석하지 않기"가 꺼진 기록 (취향 지도와 같은 기준) */
@@ -151,8 +152,9 @@ export async function findLinks(recordId: string): Promise<FindResult> {
   if (runsToday(recordId) >= DAILY_LIMIT) return { ok: false, reason: "limit" };
 
   const existing = await linksOf(recordId);
-  // 피드백을 받은 연결(맞아요·아니에요)은 남기고, 그 상대는 후보에서 빼요
-  const kept = existing.filter((l) => l.feedback);
+  // 피드백을 받은 연결(맞아요·아니에요)과 "다시 본 기록" 연결은 남기고, 그 상대는 후보에서 빼요
+  const isKept = (l: RecordLink) => !!l.feedback || l.linkType === "rewatch";
+  const kept = existing.filter(isKept);
   const excluded = new Set([recordId, ...kept.map((l) => otherId(l, recordId))]);
 
   const [cards, turns] = await Promise.all([db.cards.toArray(), db.interviewTurns.toArray()]);
@@ -199,7 +201,7 @@ export async function findLinks(recordId: string): Promise<FindResult> {
   const keptKeys = new Set(kept.map((l) => pairKey(l.recordAId, l.recordBId)));
   await db.transaction("rw", db.recordLinks, async () => {
     // 피드백 없는 예전 연결은 지우고 새로 찾은 것으로
-    await db.recordLinks.bulkDelete(existing.filter((l) => !l.feedback).map((l) => l.id));
+    await db.recordLinks.bulkDelete(existing.filter((l) => !isKept(l)).map((l) => l.id));
     await db.recordLinks.bulkAdd(fresh.filter((l) => !keptKeys.has(pairKey(l.recordAId, l.recordBId))));
   });
   return { ok: true, found: fresh.length };

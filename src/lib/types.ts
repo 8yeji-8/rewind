@@ -49,6 +49,14 @@ export interface RewindRecord {
   isSample?: boolean;
   /** 의외의 취향에 단 답 (2차) */
   surpriseMemo?: { text: string; createdAt: string };
+  /** 3차 S1: 1분 기록 다시 묻기. dismissed = "괜찮아요", done = 인터뷰로 이어감 */
+  followUpPrompt?: { status: "dismissed" | "done"; at: string };
+  /** 3차 S2: 다시 본 기록. 바로 이전 기록 id */
+  revisitOf?: string;
+  /** 3차 S2: 같은 작품 기록 묶음 id (묶음의 첫 기록 id) */
+  revisitGroupId?: string;
+  /** 3차 S2: "다시 본 기록으로 이을까요?"에 답했는지 (따로 둘게요 = separate) */
+  revisitDecision?: "linked" | "separate";
   createdAt: string;
   updatedAt: string;
 }
@@ -188,7 +196,7 @@ export interface Idea {
   updatedAt: string;
 }
 
-export type RecordLinkType = "same_point" | "character" | "narrative" | "emotion" | "mood" | "same_dislike" | "idea";
+export type RecordLinkType = "same_point" | "character" | "narrative" | "emotion" | "mood" | "same_dislike" | "idea" | "rewatch";
 
 /** 작품 연결 (양방향: recordAId 와 recordBId 어느 쪽에서도 찾음) */
 export interface RecordLink {
@@ -256,4 +264,23 @@ export interface MonthlyWrapped {
   chosenLine?: { recordId: string; quoteId?: string; text: string };
   generatedAt: string;
   recordCountAtGeneration: number;
+}
+
+// ───────── 3차 데이터 구조 ─────────
+
+/** 마이페이지 칩 관리 (M1). 기본 칩도 여기 들어 있고, 지우면 deleted 표시만 해요 (기본 칩 되돌리기용) */
+export interface ChipConfig {
+  id: string;
+  kind: CustomChipKind;
+  label: string;
+  /** 포인트 그룹 (이야기, 말과 글, 감각, 기획, 시대, 기타) */
+  group?: string;
+  /** 아쉬움 이유가 붙는 포인트 이름 (비어 있으면 공통) */
+  appliesToPoints?: string[];
+  order: number;
+  isDefault: boolean;
+  /** 기본 칩의 원래 이름 (이름을 바꿔도 색·질문은 원래 이름 기준) */
+  baseLabel?: string;
+  deleted: boolean;
+  createdAt: string;
 }

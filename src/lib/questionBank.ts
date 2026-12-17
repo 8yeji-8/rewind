@@ -154,9 +154,9 @@ const GENERAL: Bank = {
   ],
 };
 
-function dislikedBank(point: string, ctx?: InterviewContext): Bank {
+function dislikedBank(point: string, ctx?: InterviewContext, base = point): Bank {
   const reasons = ctx?.dislikedPoints.find((d) => d.point === point)?.reasons ?? [];
-  const options = reasonsOfPoint(point);
+  const options = reasonsOfPoint(base); // 서버는 기본 목록 (사용자가 고른 이유는 ctx 에 담겨 와요)
   const p = josa(point, "이", "가");
   return {
     choice: { q: `${point}에서 아쉬웠던 건 어느 쪽에 가까웠나요?`, options: options.length >= 2 ? options : ["기대와 달랐음", "부족했음", "과했음", "어색했음"] },
@@ -193,6 +193,36 @@ const FOLLOW_UP: Open[] = [
   { q: "그 느낌을 다른 말로 표현해 본다면 어떨까요?", starters: ["다르게 말하면 ___"] },
 ];
 
+/** 사용자가 만든 포인트처럼 고정 질문이 없는 포인트: 그룹 공통 질문 (3차 M1) */
+const GROUP_CHOICES: Record<string, string[]> = {
+  이야기: ["인물", "사건", "관계", "전개", "결말"],
+  "말과 글": ["단어 선택", "말투", "짧은 한 줄", "반복되는 말", "내 상황과 닮음"],
+  감각: ["색감·화면", "소리·음악", "움직임", "공간", "분위기"],
+  기획: ["아이디어", "구성", "전달 방식", "디테일", "브랜드·홍보"],
+  시대: ["지금 분위기", "유행", "세대 공감", "사회 이슈", "내 요즘"],
+};
+
+function groupBank(point: string, group?: string): Bank {
+  const q = `‘${point}’`;
+  const ida = (a: string, b: string) => josa(point, a, b).slice(point.length);
+  return {
+    choice: { q: `${q}에서 가장 좋았던 건 어느 쪽에 가까웠나요?`, options: GROUP_CHOICES[group ?? ""] ?? GENERAL.choice.options },
+    scale: { q: `${q}${ida("이", "가")} 이 작품을 좋아하게 만든 정도는 어땠나요?`, labels: ["조금", "아주 많이"] },
+    pick: { q: `${q}${ida("과", "와")} 함께 떠오르는 느낌을 골라 주세요.`, options: GENERAL.pick.options },
+    open: [
+      { q: `${q}${ida("이", "가")} 가장 좋았던 순간은 언제였나요?`, starters: ["___ 순간이 가장 좋았어요"] },
+      { q: `${q}${ida("이", "가")} 왜 마음에 남았다고 생각하세요?`, starters: ["___ 때문에 남은 것 같아요"] },
+      { q: `다른 작품의 ${q}${ida("과", "와")} 비교하면 어떤 점이 달랐나요?`, starters: ["다른 작품과 달리 ___"] },
+    ],
+  };
+}
+
+/** 좋았던 쪽 질문 묶음: 기본 포인트(이름을 바꿨으면 원래 이름) → 그룹 공통 → 일반 */
+function likedBank(slot: Slot): Bank {
+  if (!slot.point) return GENERAL;
+  return LIKED[slot.pointBase ?? slot.point] ?? (slot.pointGroup ? groupBank(slot.point, slot.pointGroup) : GENERAL);
+}
+
 function toSpec(slot: Slot, format: Slot["format"], q: string, extra: Partial<QuestionSpec>): QuestionSpec {
   return { question: q, format, questionType: slot.questionType, point: slot.point, ...extra };
 }
@@ -205,6 +235,10 @@ function pickFresh<T extends { q: string }>(list: T[], exclude: Set<string>): T 
 /** 질문 자리에 맞는 고정 질문 */
 export function fallbackQuestion(slot: Slot, ctx?: InterviewContext, excludeQuestions: string[] = []): QuestionSpec {
   const exclude = new Set(excludeQuestions);
+  // 쉬운 형식 모드(3차 S3)에서 반대 시선·개선 질문을 고르기 형식으로 물을 때
+  if ((slot.questionType === "counter" || slot.questionType === "improvement") && slot.format !== "open") {
+    return fallbackEasier(slot, ctx, excludeQuestions);
+  }
   if (slot.questionType === "counter") {
     const list = ctx?.direction === "disliked" ? COUNTER_FOR_DISLIKED : COUNTER;
     const o = pickFresh(list, exclude);
@@ -220,7 +254,7 @@ export function fallbackQuestion(slot: Slot, ctx?: InterviewContext, excludeQues
     return toSpec(slot, "open", o.q, { starters: o.starters });
   }
 
-  const bank = slot.side === "disliked" && slot.point ? dislikedBank(slot.point, ctx) : (slot.point && LIKED[slot.point]) || GENERAL;
+  const bank = slot.side === "disliked" && slot.point ? dislikedBank(slot.point, ctx, slot.pointBase) : likedBank(slot);
   const asChoice = (c: Choice, format: Slot["format"]) => toSpec(slot, format, c.q, { options: c.options });
   switch (slot.format) {
     case "choice":
@@ -252,7 +286,7 @@ export function fallbackEasier(slot: Slot, ctx?: InterviewContext, excludeQuesti
       options: ["속도가 안 맞아서", "취향이 달라서", "기대가 달라서", "분위기가 무거워서", "너무 가벼워서"],
     });
   }
-  const bank = slot.side === "disliked" && slot.point ? dislikedBank(slot.point, ctx) : (slot.point && LIKED[slot.point]) || GENERAL;
+  const bank = slot.side === "disliked" && slot.point ? dislikedBank(slot.point, ctx, slot.pointBase) : likedBank(slot);
   const c = !exclude.has(bank.pick.q) ? bank.pick : !exclude.has(bank.choice.q) ? bank.choice : GENERAL.pick;
   return toSpec(slot, c === bank.choice ? "choice" : "element_pick", c.q, { options: c.options });
 }

@@ -19,6 +19,29 @@ export const NOTE_COLORS: Record<NoteColor, string> = {
   lavender: "#C7B4F3",
 };
 
+// ───────── 3차 M1: 칩 관리 연결 ─────────
+// 마이페이지에서 기본 칩 이름을 바꿔도 색·감상 상태·먼저 보여 줄 포인트·질문은 원래 이름(base) 기준으로 찾아요.
+// 직접 만든 포인트는 고른 그룹의 색을 써요. 브라우저에서 칩 목록을 읽으면 setChipRegistry 로 채워요.
+type ChipKindKey = "contentType" | "point" | "emotion" | "reason";
+const chipBase = new Map<string, string>();
+const pointGroupOf = new Map<string, PointGroup>();
+export function setChipRegistry(items: { kind: ChipKindKey; label: string; baseLabel?: string; group?: string }[]) {
+  chipBase.clear();
+  pointGroupOf.clear();
+  for (const c of items) {
+    if (c.baseLabel) chipBase.set(`${c.kind}:${c.label}`, c.baseLabel);
+    if (c.kind === "point" && c.group) pointGroupOf.set(c.label, c.group as PointGroup);
+  }
+}
+/** 이름을 바꾼 기본 칩이면 원래 이름, 아니면 그대로 */
+export function baseLabel(kind: ChipKindKey, label: string) {
+  return chipBase.get(`${kind}:${label}`) ?? label;
+}
+/** 포인트 그룹 (직접 만든 포인트는 고른 그룹, 모르는 포인트는 기타) */
+export function groupOfPoint(point: string): PointGroup {
+  return pointGroupOf.get(point) ?? POINT_GROUPS.find((g) => g.points.includes(baseLabel("point", point)))?.group ?? "기타";
+}
+
 /** 표지·카드 색 한 벌: 바탕과 그 위 글자색 */
 export type CardTheme = { bg: string; ink: string };
 
@@ -40,7 +63,7 @@ const CONTENT_THEME_OF: Record<ContentType, keyof typeof CONTENT_THEMES> = {
   "유튜브·숏폼": "rose", "SNS·밈": "rose", 광고: "cobalt", 마케팅: "cobalt", 팝업스토어: "rose", 디자인: "lilac", 기타: "grey",
 };
 export function contentTheme(type?: string): CardTheme {
-  return CONTENT_THEMES[CONTENT_THEME_OF[type as ContentType] ?? "grey"];
+  return CONTENT_THEMES[CONTENT_THEME_OF[baseLabel("contentType", type ?? "") as ContentType] ?? "grey"];
 }
 
 export type PointGroup = "이야기" | "말과 글" | "감각" | "기획" | "시대" | "기타";
@@ -56,7 +79,8 @@ export const POINT_GROUPS: { group: PointGroup; points: string[]; color: NoteCol
 
 /** 포인트 이름으로 그룹 색을 찾습니다. 모르는 포인트(직접 입력)는 기타 그룹 색 */
 export function noteColorOfPoint(point: string): NoteColor {
-  return POINT_GROUPS.find((g) => g.points.includes(point))?.color ?? "yellow";
+  const group = groupOfPoint(point);
+  return POINT_GROUPS.find((g) => g.group === group)?.color ?? "yellow";
 }
 
 /** 콘텐츠 종류별 자동 생성 표지 색 (비슷한 성격끼리 같은 색) */
@@ -93,7 +117,7 @@ export const POINT_DIRECTIONS: { value: PointDirection; label: string }[] = [
 export const ALL_POINTS = POINT_GROUPS.filter((g) => g.group !== "기타").flatMap((g) => g.points);
 
 /** 콘텐츠별로 먼저 보여 줄 포인트 */
-const FIRST_POINTS: Partial<Record<ContentType, string[]>> = {
+export const FIRST_POINTS: Partial<Record<ContentType, string[]>> = {
   책: ["문장", "캐릭터", "서사"],
   웹소설: ["문장", "캐릭터", "서사"],
   영화: ["캐릭터", "서사", "연출", "대사"],
@@ -119,10 +143,10 @@ export function orderedPoints(type?: string): string[] {
   return [...first, ...ALL_POINTS.filter((p) => !first.includes(p))];
 }
 
-export const EMOTIONS = ["설렘", "먹먹함", "통쾌함", "여운", "불편함", "위로", "공허함", "영감", "웃김", "긴장", "그리움", "지루함"];
+export const EMOTIONS: string[] = ["설렘", "먹먹함", "통쾌함", "여운", "불편함", "위로", "공허함", "영감", "웃김", "긴장", "그리움", "지루함"];
 
 /** 아쉬운 포인트별 이유 칩 */
-const REASONS_BY_POINT: Record<string, string[]> = {
+export const REASONS_BY_POINT: Record<string, string[]> = {
   서사: ["늘어짐", "개연성 부족", "뻔한 결말", "급전개"],
   스토리: ["늘어짐", "개연성 부족", "뻔한 결말", "급전개"],
   캐릭터: ["공감 안 됨", "캐릭터 붕괴", "매력 부족"],
@@ -133,10 +157,11 @@ const REASONS_BY_POINT: Record<string, string[]> = {
   콘셉트: ["콘셉트 불분명", "홍보가 과함", "기대보다 아쉬움"],
   마케팅: ["콘셉트 불분명", "홍보가 과함", "기대보다 아쉬움"],
 };
-const COMMON_REASONS = ["분량·길이", "취향 아닌 장르", "타이밍이 안 맞음"];
+export const COMMON_REASONS = ["분량·길이", "취향 아닌 장르", "타이밍이 안 맞음"];
 
+/** 기본 아쉬움 이유 (서버의 고정 질문용. 화면에서는 chips.ts 의 reasonsFor 로 마이페이지 목록을 써요) */
 export function reasonsOfPoint(point: string): string[] {
-  return [...(REASONS_BY_POINT[point] ?? []), ...COMMON_REASONS];
+  return [...(REASONS_BY_POINT[baseLabel("point", point)] ?? []), ...COMMON_REASONS];
 }
 
 export const WATCH_STATUSES = [
@@ -180,7 +205,8 @@ const WATCH_DEFAULT: { value: WatchValue; label: string }[] = [
 
 /** 이 종류에서 고를 수 있는 감상 상태 (영화·드라마·예능·유튜브와 직접 입력한 종류는 기본) */
 export function watchOptions(type?: string) {
-  return WATCH_SETS.find((s) => s.types.includes(type ?? ""))?.options ?? WATCH_DEFAULT;
+  const base = baseLabel("contentType", type ?? "");
+  return WATCH_SETS.find((s) => s.types.includes(base))?.options ?? WATCH_DEFAULT;
 }
 
 /** 기록에 보여 줄 감상 상태 이름 (종류에 없는 값이면 기본 이름) */

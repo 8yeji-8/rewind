@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
+import { getSettings } from "./prefs";
 import type {
-  AnalysisCard, CustomChip, CustomChipKind, Folder, Idea, ImageBlob, InterviewTurn, MonthlyWrapped, RecordLink,
+  AnalysisCard, ChipConfig, CustomChip, Folder, Idea, ImageBlob, InterviewTurn, MonthlyWrapped, RecordLink,
   RewindRecord, SurpriseInsight, TasteSentenceCache, WorldView,
 } from "./types";
 
@@ -19,6 +20,8 @@ export const db = new Dexie("rewind") as Dexie & {
   surpriseInsights: EntityTable<SurpriseInsight, "id">;
   worldViews: EntityTable<WorldView, "recordId">;
   monthlyWrapped: EntityTable<MonthlyWrapped, "monthKey">;
+  // 3차
+  chipConfigs: EntityTable<ChipConfig, "id">;
 };
 
 db.version(1).stores({
@@ -43,6 +46,14 @@ db.version(2).stores({
   monthlyWrapped: "monthKey",
 });
 
+/**
+ * 3차: 칩 관리 표를 더합니다. 기본 칩과 예전에 직접 만든 칩(customChips)은
+ * 처음 칩 목록을 읽을 때 chips.ts 의 ensureChips 가 옮겨 담아요 (새 브라우저에서도 똑같이 동작하도록).
+ */
+db.version(3).stores({
+  chipConfigs: "id, kind",
+});
+
 export function newId() {
   return crypto.randomUUID();
 }
@@ -53,13 +64,15 @@ export function today() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** 새 기록의 기본값 */
+/** 새 기록의 기본값 (포인트 기록 방향·분석하지 않기는 마이페이지 기본값 설정을 따라요) */
 export function emptyRecord(mode: RewindRecord["mode"]): RewindRecord {
   const now = new Date().toISOString();
+  const settings = getSettings();
   return {
     id: newId(),
     mode,
-    pointDirection: mode === "free" ? undefined : "liked",
+    pointDirection: mode === "free" ? undefined : settings.defaultPointDirection,
+    ...(mode === "free" && settings.defaultNoAnalysisForFree ? { noAnalysis: true } : {}),
     status: "draft",
     title: "",
     experiencedAt: today(),
@@ -81,12 +94,6 @@ export async function saveRecord(record: RewindRecord) {
   return next;
 }
 
-/** "기타(직접 입력)"으로 만든 칩을 다음에도 보이게 저장 */
-export async function addCustomChip(kind: CustomChipKind, label: string) {
-  const clean = label.trim();
-  if (!clean) return;
-  await db.customChips.put({ key: `${kind}:${clean}`, kind, label: clean, createdAt: new Date().toISOString() });
-}
 
 /** 이미지 저장. 저장 공간이 부족하면 오류를 그대로 던집니다 */
 export async function saveImage(blob: Blob) {
@@ -154,4 +161,18 @@ export async function setRecordInFolder(recordId: string, folderId: string, inFo
     if (inFolder && !has) r.folderIds = [...r.folderIds, folderId];
     if (!inFolder && has) r.folderIds = r.folderIds.filter((f) => f !== folderId);
   });
+}
+
+/** 3차 M4: 모든 기록 지우기. withChips 면 칩 목록도 처음 상태로 (설정은 prefs.resetSettings 로 따로) */
+export async function wipeAll(withChips: boolean) {
+  const tables = [
+    db.records, db.images, db.interviewTurns, db.cards, db.folders, db.tasteSentences,
+    db.ideas, db.recordLinks, db.surpriseInsights, db.worldViews, db.monthlyWrapped,
+    ...(withChips ? [db.chipConfigs, db.customChips] : []),
+  ];
+  await db.transaction("rw", tables, async () => {
+    await Promise.all(tables.map((t) => t.clear()));
+  });
+  // 브라우저에 남은 기록별 횟수 기록(연결 찾기 하루 3회 등)도 정리
+  for (const k of Object.keys(localStorage)) if (k.startsWith("rewind:linkRuns:")) localStorage.removeItem(k);
 }
