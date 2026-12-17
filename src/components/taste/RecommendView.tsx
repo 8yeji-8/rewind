@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Bookmark, Check, ExternalLink, EyeOff, Globe, RefreshCw, Sparkles } from "lucide-react";
 import { inputClass } from "@/components/record/Field";
-import { db } from "@/lib/db";
 import { aiNeedText, fetchAiStatus } from "@/lib/interviewClient";
 import { isAnalyzable } from "@/lib/links";
 import { RECOMMEND_MIN_RECORDS, getRecommendations, latestBatch, notInterested, seenRecommendation, wantRecommendation } from "@/lib/recommend";

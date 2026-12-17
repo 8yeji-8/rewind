@@ -325,3 +325,23 @@ export interface Recommendation {
   batchId: string;
   createdAt: string;
 }
+
+/** 3차 C: 내가 만든 공유 링크 (마이페이지 목록) */
+export interface SharedLinkLog {
+  id: string;
+  kind: "taste_page" | "card";
+  /** 무엇을 공유했는지 한 줄 (예: 취향 페이지 · 전체 기간, 분석 카드 · 작품 제목) */
+  title: string;
+  url: string;
+  includedItems: string[];
+  createdAt: string;
+}
+
+/** 3차 D: 올해의 Re:wind. AI는 올해의 키워드에만 써요 */
+export interface YearlyWrapped {
+  /** '2026' */
+  year: string;
+  keyword?: { word: string; sentence: string; evidenceRecordIds: string[] };
+  generatedAt: string;
+  recordCountAtGeneration: number;
+}

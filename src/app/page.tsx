@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { loadSamples } from "@/lib/sampleData";
 import { FollowUpPrompts } from "@/components/home/FollowUpPrompts";
 import { HomeRecommend } from "@/components/home/HomeRecommend";
+import { WrappedBanner } from "@/components/home/WrappedBanner";
 import type { RewindRecord } from "@/lib/types";
 
 const MODES = [
@@ -108,6 +109,7 @@ export default function HomePage() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start gap-10">
+      <WrappedBanner records={records} />
       <section>
         <h1 className="text-[56px] font-black leading-[1.02] tracking-[-0.05em]">
           오늘은 무엇을

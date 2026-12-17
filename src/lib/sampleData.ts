@@ -1,10 +1,13 @@
+import { buildBasicCard, cardBasis } from "./card";
 import { db, deleteRecord } from "./db";
 import type { Idea, InterviewTurn, RecordLink, RewindRecord } from "./types";
 
 /**
- * 샘플 기록 15개. 모두 가상의 작품이고, 인용 메모와 답변도 직접 지어낸 문장입니다.
- * 날짜는 불러오는 날 기준으로 며칠 전으로 계산합니다. (석 달에 걸쳐 있어요)
- * 2차 기능을 바로 볼 수 있게: 분석된 기록 14개, 의외의 취향 후보, 이어지는 기록 쌍, 아이디어 서랍 카드를 함께 넣어요.
+ * 샘플 기록 19개. 모두 가상의 작품이고, 인용 메모와 답변도 직접 지어낸 문장입니다.
+ * 날짜는 불러오는 날 기준으로 며칠 전으로 계산합니다. (최근 석 달 + 상반기 기록 3개)
+ * 2차 기능을 바로 볼 수 있게: 분석된 기록, 의외의 취향 후보, 이어지는 기록 쌍, 아이디어 서랍 카드를 함께 넣어요.
+ * 3차 기능 확인용: 같은 작품을 두 번 본 기록(다시 본 기록), 3일 지난 1분 기록, 한 해 기록 10개 이상,
+ * 상반기·하반기에 걸친 감상일(올해의 Re:wind 취향 지도 변화), 답한 생각 씨앗(올해 가장 많이 생각한 질문).
  */
 type Sample = Omit<RewindRecord, "id" | "createdAt" | "updatedAt" | "experiencedAt" | "folderIds" | "photoIds" | "isSample" | "watchStatus" | "status" | "emotions" | "quotes" | "points"> &
   Partial<Pick<RewindRecord, "watchStatus" | "status" | "emotions" | "quotes" | "points">> & { daysAgo: number };
@@ -127,6 +130,36 @@ const SAMPLES: Sample[] = [
     points: [{ point: "연출", type: "liked", confirmed: true }, { point: "사운드", type: "liked", confirmed: true }],
     oneLiner: "배우의 숨소리까지 들리는 작은 극장의 큰 무대",
   },
+  // ── 3차: 같은 작품을 다시 본 기록 (아래 SAMPLE_REVISIT 로 이전 기록과 이어요)
+  {
+    mode: "quick", pointDirection: "liked", title: "여름이 지나간 자리", contentType: "영화", creator: "오지훈", daysAgo: 1, rating: 4.5,
+    emotions: ["먹먹함", "평온"],
+    points: [{ point: "연출", type: "liked", confirmed: true }, { point: "사운드", type: "liked", confirmed: true }],
+    oneLiner: "두 번째에는 파도 소리보다 그 사이의 침묵이 더 크게 들렸어요",
+  },
+  // ── 3차: 상반기 기록 (올해의 Re:wind 상반기 vs 하반기 비교용)
+  {
+    mode: "quick", pointDirection: "liked", title: "유리 온실의 겨울", contentType: "영화", creator: "문하진", daysAgo: 205, rating: 4,
+    emotions: ["설렘", "여운"],
+    points: [{ point: "비주얼", type: "liked", confirmed: true }, { point: "서사", type: "liked", confirmed: true }],
+    oneLiner: "온실 유리에 맺힌 김처럼 천천히 번지는 이야기",
+  },
+  {
+    mode: "quick", pointDirection: "both", title: "한밤의 퀴즈쇼", contentType: "드라마", creator: "정다올", daysAgo: 232, rating: 3.5,
+    emotions: ["긴장", "재미"],
+    points: [
+      { point: "서사", type: "liked", confirmed: true },
+      { point: "캐릭터", type: "liked", confirmed: true },
+      { point: "연출", type: "disliked", reasons: ["과함"], confirmed: true },
+    ],
+    oneLiner: "문제 하나마다 인물의 비밀이 하나씩 풀리는 구성",
+  },
+  {
+    mode: "quick", pointDirection: "liked", title: "골목 끝 레코드", contentType: "책", creator: "이봄", daysAgo: 258, rating: 4.5,
+    emotions: ["그리움", "위로"],
+    points: [{ point: "서사", type: "liked", confirmed: true }, { point: "문장", type: "liked", confirmed: true }],
+    oneLiner: "문 닫기 전날의 레코드 가게에서 펼쳐지는 손님들의 이야기",
+  },
   {
     mode: "free", title: "출근길 펭귄 챌린지", contentType: "SNS·밈", creator: "", daysAgo: 4, status: "draft",
     emotions: ["웃김"],
@@ -186,6 +219,17 @@ const SAMPLE_IDEAS: { title: string; content: string; status: Idea["status"]; fr
   { title: "입장 자체가 놀이인 팝업", content: "줄 서는 시간까지 체험으로 바꾸는 입장 방식. 종이비행기처럼 손으로 하는 동작 하나", status: "seed", from: ["종이비행기 상점"] },
 ];
 
+/** 다시 본 기록 샘플: 이 제목의 기록 두 개를 이어요 */
+const SAMPLE_REVISIT = "여름이 지나간 자리";
+
+/** 답한 생각 씨앗 샘플 (직접 지어낸 문장) */
+const SAMPLE_SEED = {
+  title: "미로 속 편지",
+  question: "편지 형식이 아니었다면, 보낸 사람이 바뀌는 순간이 그만큼 놀라웠을까요?",
+  answer: "아니었을 것 같아요. 한 장씩 열어 보는 형식이라 나도 수신인이 된 기분이었고, 그래서 보낸 사람이 바뀌었을 때 배신감까지 같이 느꼈어요.",
+  memo: "다른 작품에서도 '형식이 곧 반전'인 경우를 모아 보기",
+};
+
 function daysAgo(n: number) {
   const d = new Date();
   d.setDate(d.getDate() - n);
@@ -216,7 +260,9 @@ export async function loadSamples() {
   });
   await db.records.bulkPut(records);
 
-  const idOf = new Map(records.map((r) => [r.title, r.id]));
+  // 같은 제목이 두 번 있으면(다시 본 기록) 먼저 나온 원래 기록을 가리켜요
+  const idOf = new Map<string, string>();
+  for (const r of records) if (!idOf.has(r.title)) idOf.set(r.title, r.id);
   const nowIso = new Date(now).toISOString();
   const turns: InterviewTurn[] = SAMPLE_TURNS.flatMap(({ title, turns: ts }) => {
     const recordId = idOf.get(title)!;
@@ -245,7 +291,7 @@ export async function loadSamples() {
   await db.recordLinks.bulkPut(links);
 
   const ideas: Idea[] = SAMPLE_IDEAS.map((x, i) => {
-    const from = records.filter((r) => x.from.includes(r.title));
+    const from = records.filter((r) => x.from.includes(r.title) && idOf.get(r.title) === r.id);
     return {
       id: `sample-idea-${i + 1}`,
       title: x.title,
@@ -262,6 +308,39 @@ export async function loadSamples() {
     };
   });
   await db.ideas.bulkPut(ideas);
+
+  // 3차 S2: 같은 작품 두 번 → 다시 본 기록으로 이어 둬요
+  const [first, again] = records.filter((r) => r.title === SAMPLE_REVISIT).sort((a, b) => a.experiencedAt.localeCompare(b.experiencedAt));
+  if (first && again) {
+    await db.records.update(first.id, { revisitGroupId: first.id });
+    await db.records.update(again.id, { revisitOf: first.id, revisitGroupId: first.id, revisitDecision: "linked" });
+    await db.recordLinks.put({ id: "sample-link-rewatch", recordAId: again.id, recordBId: first.id, linkType: "rewatch", reason: "같은 작품을 다시 보고 남긴 기록이에요.", evidence: [], createdAt: nowIso });
+  }
+
+  // 3차 D: 답한 생각 씨앗 (올해 가장 많이 생각한 질문). 카드는 AI 없이 만든 기본 카드로 넣어요
+  const seedRecord = records.find((r) => r.title === SAMPLE_SEED.title);
+  if (seedRecord) {
+    const seedTurns = turns.filter((t) => t.recordId === seedRecord.id);
+    const card = buildBasicCard(seedRecord, seedTurns);
+    await db.cards.put({
+      ...card,
+      basis: cardBasis(seedRecord, seedTurns),
+      thoughtSeed: { question: SAMPLE_SEED.question, answer: SAMPLE_SEED.answer, answeredAt: new Date(now - 20 * 86_400_000).toISOString() },
+    });
+    await db.ideas.put({
+      id: "sample-idea-seed",
+      content: SAMPLE_SEED.answer,
+      origin: "thought_seed",
+      isAiGenerated: false,
+      sourceRecordIds: [seedRecord.id],
+      points: ["서사"],
+      contentTypes: [seedRecord.contentType ?? "책"],
+      status: "growing",
+      memos: [{ text: SAMPLE_SEED.memo, createdAt: new Date(now - 9 * 86_400_000).toISOString() }],
+      createdAt: new Date(now - 20 * 86_400_000).toISOString(),
+      updatedAt: new Date(now - 9 * 86_400_000).toISOString(),
+    });
+  }
   return records.length;
 }
 

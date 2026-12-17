@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
-import { RefreshCw } from "lucide-react";
-import { Button, IndexTabs, PageHeader } from "@/components/ui";
+import { CalendarHeart, RefreshCw } from "lucide-react";
+import { Button, IndexTabs, PageHeader, buttonClass } from "@/components/ui";
 import { inputClass } from "@/components/record/Field";
 import { SurpriseNotes } from "@/components/taste/SurpriseNotes";
 import { DeepRecordNotice } from "@/components/taste/DeepRecordNotice";
 import { PeriodKeywordNote } from "@/components/taste/PeriodKeywordNote";
 import { RecommendView } from "@/components/taste/RecommendView";
+import { TasteShareButton } from "@/components/share/TasteShareButton";
 import { hashText } from "@/lib/card";
 import { useChips } from "@/lib/chips";
 import { db } from "@/lib/db";
@@ -318,7 +319,8 @@ export default function TasteMapPage() {
   const empty = taste.records.length < MAP_MIN_RECORDS;
 
   const viewTabs = (
-    <div className="mb-6 inline-flex rounded-full bg-sheet p-1" role="tablist" aria-label="취향 지도 보기">
+    <div className="mb-6 flex flex-wrap items-center gap-2">
+    <div className="mr-auto inline-flex rounded-full bg-sheet p-1" role="tablist" aria-label="취향 지도 보기">
       {([["map", "취향 지도"], ["recommend", "추천"]] as const).map(([v, l]) => (
         <button
           key={v}
@@ -331,6 +333,13 @@ export default function TasteMapPage() {
           {l}
         </button>
       ))}
+    </div>
+      {view === "map" && !empty && (
+        <TasteShareButton taste={taste} fkey={filterKey(filter)} periodKey={periodKeyOf(filter)} contentType={contentType} label={periodLabel(filter)} />
+      )}
+      <Link href="/wrapped" className={buttonClass("primary", "sm")}>
+        <CalendarHeart size={14} aria-hidden /> 올해의 Re:wind
+      </Link>
     </div>
   );
 
