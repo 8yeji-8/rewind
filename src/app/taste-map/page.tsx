@@ -8,6 +8,8 @@ import { Button, IndexTabs, PageHeader } from "@/components/ui";
 import { inputClass } from "@/components/record/Field";
 import { SurpriseNotes } from "@/components/taste/SurpriseNotes";
 import { DeepRecordNotice } from "@/components/taste/DeepRecordNotice";
+import { PeriodKeywordNote } from "@/components/taste/PeriodKeywordNote";
+import { RecommendView } from "@/components/taste/RecommendView";
 import { hashText } from "@/lib/card";
 import { useChips } from "@/lib/chips";
 import { db } from "@/lib/db";
@@ -18,6 +20,9 @@ import {
   basicSentences,
   computeTaste,
   filterKey,
+  periodKeyOf,
+  periodLabel,
+  todayKst,
   tasteBasis,
   type Period,
   type PointStat,
@@ -285,10 +290,25 @@ function Sentences({ taste, all, fkey }: { taste: Taste; all: RewindRecord[]; fk
 export default function TasteMapPage() {
   const all = useLiveQuery(() => db.records.toArray(), []);
   const chips = useChips();
+  const [view, setView] = useState<"map" | "recommend">("map");
   const [period, setPeriod] = useState<Period>("all");
   const [contentType, setContentType] = useState("");
-  const filter: TasteFilter = { period, contentType };
-  const taste = useMemo(() => (all ? computeTaste(all, { period, contentType }) : null), [all, period, contentType]);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const filter: TasteFilter = { period, contentType, from, to };
+  const taste = useMemo(() => (all ? computeTaste(all, { period, contentType, from, to }) : null), [all, period, contentType, from, to]);
+  // 홈의 추천 칸에서 넘어오면 추천 탭으로 (?tab=recommend)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "recommend") setView("recommend");
+  }, []);
+  const choosePeriod = (p: Period) => {
+    if (p === "custom" && !from && !to) {
+      const today = todayKst();
+      setFrom(`${today.slice(0, 7)}-01`);
+      setTo(today);
+    }
+    setPeriod(p);
+  };
   const types = useMemo(() => {
     const used = new Set((all ?? []).filter((r) => r.status === "done").map((r) => r.contentType ?? "기타"));
     return [...chips.contentTypes.filter((t) => used.has(t)), ...[...used].filter((t) => !chips.contentTypes.includes(t))];
@@ -296,6 +316,33 @@ export default function TasteMapPage() {
 
   if (!all || !taste) return <p className="text-ink-soft">불러오는 중이에요…</p>;
   const empty = taste.records.length < MAP_MIN_RECORDS;
+
+  const viewTabs = (
+    <div className="mb-6 inline-flex rounded-full bg-sheet p-1" role="tablist" aria-label="취향 지도 보기">
+      {([["map", "취향 지도"], ["recommend", "추천"]] as const).map(([v, l]) => (
+        <button
+          key={v}
+          type="button"
+          role="tab"
+          aria-selected={view === v}
+          onClick={() => setView(v)}
+          className={`h-10 rounded-full px-5 text-sm font-extrabold ${view === v ? "bg-ink text-sheet" : "text-ink-soft hover:text-ink"}`}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (view === "recommend") {
+    return (
+      <>
+        <PageHeader title="취향 지도" description="내 기록에서 좋았던 점을 바탕으로, 웹에서 실제로 확인한 작품만 추천해요." />
+        {viewTabs}
+        <RecommendView all={all} types={types} />
+      </>
+    );
+  }
 
   return (
     <>
@@ -312,7 +359,16 @@ export default function TasteMapPage() {
         }
       />
 
-      <IndexTabs tabs={PERIODS} value={period} onChange={(v) => setPeriod(v as Period)}>
+      {viewTabs}
+      <IndexTabs tabs={PERIODS} value={period} onChange={(v) => choosePeriod(v as Period)}>
+        {period === "custom" && (
+          <div className="-mt-4 mb-6 flex flex-wrap items-center gap-2 text-sm font-semibold">
+            <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className={`${inputClass} !h-10 !w-44 !rounded-full`} aria-label="시작일" />
+            <span>~</span>
+            <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className={`${inputClass} !h-10 !w-44 !rounded-full`} aria-label="종료일" />
+            <span className="text-ink-soft">감상일 기준</span>
+          </div>
+        )}
         {/* 의외의 취향 쪽지: 기간·종류 필터와 상관없이 전체 기록으로 찾아요 */}
         <div className="mb-6">
           <SurpriseNotes all={all} />
@@ -326,6 +382,7 @@ export default function TasteMapPage() {
         ) : (
           <div className="flex flex-col gap-6">
             <Sentences taste={taste} all={all} fkey={filterKey(filter)} />
+            <PeriodKeywordNote records={taste.records} periodKey={periodKeyOf(filter)} contentType={contentType} label={periodLabel(filter)} />
 
             <div className="grid grid-cols-2 gap-4">
               <PointList title="나를 끌어당기는 것" stats={taste.liked} type="liked" />

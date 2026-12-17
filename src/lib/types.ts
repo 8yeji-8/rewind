@@ -284,3 +284,44 @@ export interface ChipConfig {
   deleted: boolean;
   createdAt: string;
 }
+
+/** 3차 A: 기간 키워드. id = periodKey + "|" + 콘텐츠 종류 필터 */
+export interface PeriodKeyword {
+  id: string;
+  /** 'month:2026-12', 'year:2026', 'range:2026-09-01~2026-11-30', 'all' */
+  periodKey: string;
+  contentType?: string;
+  word: string;
+  sentence: string;
+  subWords?: string[];
+  evidenceRecordIds: string[];
+  recordCountAtGeneration: number;
+  /** 기록이 바뀌었는지 알아보는 값 */
+  recordsHash: string;
+  generatedAt: string;
+}
+
+/** 3차 B: AI 추천 한 개 */
+export interface Recommendation {
+  id: string;
+  type: "match" | "expand";
+  title: string;
+  contentType: string;
+  creator?: string;
+  year?: string;
+  /** 스포일러 없는 짧은 소개 (AI 자체 문장) */
+  shortIntro: string;
+  /** 내 기록의 말에 근거한 이유 */
+  reason: string;
+  evidenceRecordIds: string[];
+  /** 아쉬웠던 패턴과 부딪힐 수 있으면 */
+  caution?: string;
+  sources: { title: string; url: string }[];
+  feedback?: "want" | "seen" | "not_interested";
+  /** "보고 싶어요"로 만든 기록 */
+  recordId?: string;
+  /** 추천 받을 때 고른 콘텐츠 종류 필터 */
+  filterType?: string;
+  batchId: string;
+  createdAt: string;
+}

@@ -26,7 +26,7 @@ export async function followUpCandidates(days = FOLLOW_UP_DAYS) {
   const quick = await db.records
     .where("mode")
     .equals("quick")
-    .filter((r) => r.status === "done" && !r.followUpPrompt && new Date(r.createdAt).getTime() <= cutoff)
+    .filter((r) => r.status === "done" && r.watchStatus !== "wish" && !r.followUpPrompt && new Date(r.createdAt).getTime() <= cutoff)
     .toArray();
   if (!quick.length) return [];
   const turns = await db.interviewTurns.where("recordId").anyOf(quick.map((r) => r.id)).toArray();

@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { AiUnavailable, aiConfigured, asData, askJson, getClient, modelName } from "@/lib/ai.server";
+import { AiUnavailable, aiConfigured, asData, askJson } from "@/lib/ai.server";
+import { SearchUnavailable, webResearch } from "@/lib/webSearch.server";
 import type { RecordSummary } from "@/lib/links";
 
 // 웹 검색은 시간이 걸려서, 배포(Vercel)에서도 넉넉히 기다리도록 합니다
@@ -65,12 +66,8 @@ function overLimit(key: string) {
   return n > 5;
 }
 
-class SearchUnavailable extends Error {}
-
 /** 1단계: 웹 검색으로 조사 메모와 출처 목록을 받습니다 */
 async function research(work: Work) {
-  const anthropic = getClient();
-  const tools: Anthropic.ToolUnion[] = [{ type: "web_search_20260318", name: "web_search", max_uses: 5 }];
   const ask = [
     `작품: ${work.title}`,
     work.creator && `제작자: ${work.creator}`,
@@ -80,10 +77,9 @@ async function research(work: Work) {
   ]
     .filter(Boolean)
     .join("\n");
-  const messages: Anthropic.MessageParam[] = [
-    {
-      role: "user",
-      content: `${asData("work", ask)}
+  return webResearch({
+    system: SEARCH_SYSTEM,
+    prompt: `${asData("work", ask)}
 
 이 작품을 웹에서 찾아 아래를 짧게 정리해 주세요.
 1. 찾은 작품이 정확히 무엇인지(제목, 제작자, 연도, 종류). 같은 이름의 다른 작품이 있으면 그것도 적어 주세요.
@@ -91,51 +87,7 @@ async function research(work: Work) {
 3. 평단·전문가 반응의 주요 경향
 4. 화제가 된 배경
 정보가 거의 없으면 "정보 부족"이라고만 써 주세요.`,
-    },
-  ];
-  const sources = new Map<string, string>();
-  let notes = "";
-  let searchErrors = 0;
-  let searchOk = 0;
-  let container: string | undefined;
-  for (let turn = 0; turn < 4; turn++) {
-    let res: Anthropic.Message;
-    try {
-      res = await anthropic.messages.create({
-        model: modelName(),
-        max_tokens: 6000,
-        system: SEARCH_SYSTEM,
-        messages,
-        tools,
-        output_config: { effort: "low" },
-        ...(container ? { container } : {}),
-      });
-    } catch (e) {
-      if (e instanceof Anthropic.BadRequestError || e instanceof Anthropic.PermissionDeniedError) {
-        if (/web.?search|server.?tool|tool/i.test(e.message)) throw new SearchUnavailable(e.message);
-      }
-      throw e;
-    }
-    if (res.container?.id) container = res.container.id;
-    for (const block of res.content) {
-      if (block.type === "text") notes += block.text;
-      if (block.type === "web_search_tool_result") {
-        if (Array.isArray(block.content)) {
-          searchOk++;
-          for (const r of block.content) if (r.url && !sources.has(r.url)) sources.set(r.url, r.title || r.url);
-        } else {
-          searchErrors++;
-          if (block.content.error_code === "unavailable") throw new SearchUnavailable("unavailable");
-        }
-      }
-    }
-    if (res.stop_reason === "refusal") return null;
-    if (res.stop_reason !== "pause_turn") break;
-    // 검색이 길어져 잠시 멈춘 경우: 받은 그대로 다시 보내면 이어서 진행돼요
-    messages.push({ role: "assistant", content: res.content });
-  }
-  if (!searchOk && searchErrors) throw new SearchUnavailable("search errors");
-  return { notes: notes.trim(), sources: [...sources].map(([url, title]) => ({ url, title })) };
+  });
 }
 
 /** 세상의 평가 vs 나의 평가 (2차 기능 D). 버튼을 눌렀을 때만 호출돼요 */

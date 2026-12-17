@@ -9,6 +9,7 @@ import { useCoverTheme } from "@/lib/coverColor";
 import { db } from "@/lib/db";
 import { loadSamples } from "@/lib/sampleData";
 import { FollowUpPrompts } from "@/components/home/FollowUpPrompts";
+import { HomeRecommend } from "@/components/home/HomeRecommend";
 import type { RewindRecord } from "@/lib/types";
 
 const MODES = [
@@ -173,6 +174,8 @@ export default function HomePage() {
               <span className="text-xs font-bold underline underline-offset-4">카드에서 답하기</span>
             </Link>
           )}
+
+          <HomeRecommend />
 
           <div className="mt-4 flex items-baseline justify-between">
             <h2 className="text-base font-extrabold">최근 기록</h2>
