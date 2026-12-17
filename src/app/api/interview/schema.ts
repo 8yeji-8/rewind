@@ -49,6 +49,7 @@ export function slotInstruction(req: QuestionRequest) {
     `질문 형식: ${FORMAT_GUIDE[slot.format]}`,
   ];
   if (req.index !== undefined && req.total) lines.push(`전체 ${req.total}개 질문 중 ${req.index + 1}번째입니다. 앞쪽은 가볍게, 뒤쪽은 깊게 묻습니다.`);
+  if (slot.easy) lines.push("사용자가 '잘 모르겠어요'를 여러 번 눌렀습니다. 보기 중에서 고르거나 점수만 매기면 되는, 부담 없는 쉬운 질문으로 만들어 주세요.");
   if (req.rephraseOf) lines.push(`사용자가 아래 질문 대신 '다른 질문'을 원했습니다. 같은 의도를 다른 각도로 물어보세요: ${req.rephraseOf}`);
   if (req.exclude?.length) lines.push(`이미 한 질문과 겹치지 않게 하세요:\n- ${req.exclude.slice(-10).join("\n- ")}`);
   return lines.join("\n");

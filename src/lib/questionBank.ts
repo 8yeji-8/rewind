@@ -205,6 +205,10 @@ function pickFresh<T extends { q: string }>(list: T[], exclude: Set<string>): T 
 /** 질문 자리에 맞는 고정 질문 */
 export function fallbackQuestion(slot: Slot, ctx?: InterviewContext, excludeQuestions: string[] = []): QuestionSpec {
   const exclude = new Set(excludeQuestions);
+  // 쉬운 형식 모드(3차 S3)에서 반대 시선·개선 질문을 고르기 형식으로 물을 때
+  if ((slot.questionType === "counter" || slot.questionType === "improvement") && slot.format !== "open") {
+    return fallbackEasier(slot, ctx, excludeQuestions);
+  }
   if (slot.questionType === "counter") {
     const list = ctx?.direction === "disliked" ? COUNTER_FOR_DISLIKED : COUNTER;
     const o = pickFresh(list, exclude);

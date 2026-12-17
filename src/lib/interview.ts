@@ -23,6 +23,8 @@ export type Slot = {
   /** 이 포인트가 좋았던 쪽인지 아쉬웠던 쪽인지 */
   side?: "liked" | "disliked";
   format: QuestionFormat;
+  /** "잘 모르겠어요"가 반복돼서 쉬운 형식 위주로 묻는 중 (3차 S3) */
+  easy?: boolean;
 };
 
 /** 서버에 보내는 기록 요약 (AI가 참고할 내용) */
@@ -98,6 +100,31 @@ export function planSlots(record: RewindRecord): Slot[] {
   }
   slots.push({ questionType: "counter", format: "open" });
   return slots;
+}
+
+// ---------- 3차 S3: "잘 모르겠어요"가 반복되면 쉬운 형식 위주로 ----------
+
+export const EASY_AFTER_UNSURE = 2;
+
+/** 이 인터뷰에서 "잘 모르겠어요"를 2번 이상 눌렀는지 */
+export function isEasyMode(turns: InterviewTurn[]) {
+  return turns.filter((t) => t.status === "unsure").length >= EASY_AFTER_UNSURE;
+}
+
+/**
+ * 쉬운 형식 모드라면 남은 질문 자리의 형식을 바꿈.
+ * 열린 질문은 남은 것 중 마지막 하나만 두고, 나머지는 선택형·척도형·장면 고르기로 바꿔요.
+ */
+export function easySlot(plan: Slot[], index: number, turns: InterviewTurn[]): Slot {
+  const slot = plan[index];
+  if (!slot || !isEasyMode(turns)) return slot;
+  const unsure = turns.filter((t) => t.status === "unsure").sort((a, b) => a.order - b.order);
+  const since = unsure[EASY_AFTER_UNSURE - 1].order;
+  const openAsked = turns.filter((t) => t.order > since && t.format === "open").length;
+  const openLater = plan.slice(index + 1).some((s) => s.format === "open");
+  if (slot.format !== "open" || (openAsked === 0 && !openLater)) return { ...slot, easy: true };
+  const easy: QuestionFormat[] = slot.point ? ["choice", "element_pick", "scale"] : ["choice", "scale"];
+  return { ...slot, format: easy[index % easy.length], easy: true };
 }
 
 /** 기록에서 AI에게 보낼 요약을 만듦 */
