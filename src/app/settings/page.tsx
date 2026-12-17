@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { CheckCircle2, Download, KeyRound, Lock, Upload, XCircle } from "lucide-react";
 import { Button, Card, Dialog, PageHeader } from "@/components/ui";
@@ -277,9 +276,6 @@ export default function SettingsPage() {
             <span className="ml-3 text-sm text-ink-soft">{msg ?? (sampleCount ? `지금 샘플 기록 ${sampleCount}개가 있어요.` : "")}</span>
           </div>
         </Card>
-        <p className="text-sm text-ink-soft">
-          <Link href="/design" className="underline underline-offset-4 hover:text-ink">공통 디자인 요소 미리보기</Link>
-        </p>
       </div>
     </>
   );

@@ -76,11 +76,9 @@ http://localhost:3000
 | http://localhost:3000/archive | 아카이브 |
 | http://localhost:3000/taste-map | 취향 지도 |
 | http://localhost:3000/settings | 설정 |
-| http://localhost:3000/design | **디자인 요소 미리보기** (확인용 화면) |
 
 - 왼쪽 사이드바에서 홈 / 아카이브 / 취향 지도 / 설정을 눌러 이동해 보세요. 선택된 메뉴는 수첩 인덱스 탭처럼 튀어나와 보여요.
 - 배경에 옅은 모눈 무늬가 보이는지 확인해 주세요.
-- `/design` 화면에서 버튼, 칩, 포인트 기록 방향 선택, 인덱스 탭, 포스트잇, 마스킹 테이프, 자동 생성 표지를 한 번에 볼 수 있어요.
   - "좋았던 점 / 아쉬웠던 점 / 둘 다"를 바꿔 보면 해당 포인트 영역만 보여요.
   - 칩은 한 번 누르면 선택, 다시 누르면 해제돼요.
 
@@ -339,7 +337,6 @@ src/
     archive/            아카이브
     taste-map/          취향 지도
     settings/           설정
-    design/             디자인 요소 미리보기 (확인용)
     record/quick/       1분 기록 쓰기
     record/free/        자유 기록 쓰기
     record/deep/        심층 기록 정보 입력, interview/ 는 AI 인터뷰 화면
