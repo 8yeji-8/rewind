@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button, Card, Chip, Dialog } from "@/components/ui";
 import { inputClass } from "@/components/record/Field";
@@ -226,7 +226,7 @@ export function ChipManager() {
   const [group, setGroup] = useState<string>("이야기");
   const [applies, setApplies] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
-  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const dragFrom = useRef<number | null>(null);
   const [deleting, setDeleting] = useState<ChipConfig | null>(null);
   const chips = activeOf(lists, kind);
   const kindLabel = CHIP_KINDS.find((k) => k.kind === kind)!.label;
@@ -286,7 +286,7 @@ export function ChipManager() {
         ))}
       </div>
 
-      <ul className="flex max-h-[420px] flex-col gap-1.5 overflow-y-auto pr-1">
+      <ul className="flex flex-col gap-1.5">
         {chips.map((c, i) => (
           <ChipRow
             key={c.id}
@@ -295,8 +295,8 @@ export function ChipManager() {
             index={i}
             count={chips.length}
             onMove={move}
-            onDragStart={() => setDragFrom(i)}
-            onDrop={() => { if (dragFrom !== null) move(dragFrom, i); setDragFrom(null); }}
+            onDragStart={() => (dragFrom.current = i)}
+            onDrop={() => { if (dragFrom.current !== null) move(dragFrom.current, i); dragFrom.current = null; }}
             onMessage={setMsg}
             onDelete={() => setDeleting(c)}
           />
