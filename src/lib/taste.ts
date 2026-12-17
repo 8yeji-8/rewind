@@ -3,15 +3,19 @@ import { hashText } from "./card";
 import { josa } from "./josa";
 import type { RewindRecord } from "./types";
 
-export type Period = "all" | "month" | "3m" | "year";
+export type Period = "month" | "lastMonth" | "3m" | "year" | "all" | "custom";
+/** 3차 A: 이번 달 / 지난달 / 최근 3개월 / 올해 / 전체 / 직접 선택 */
 export const PERIODS: { value: Period; label: string }[] = [
-  { value: "all", label: "전체" },
   { value: "month", label: "이번 달" },
+  { value: "lastMonth", label: "지난달" },
   { value: "3m", label: "최근 3개월" },
   { value: "year", label: "올해" },
+  { value: "all", label: "전체" },
+  { value: "custom", label: "직접 선택" },
 ];
 
-export type TasteFilter = { period: Period; contentType: string };
+/** from·to 는 직접 선택일 때만 (YYYY-MM-DD) */
+export type TasteFilter = { period: Period; contentType: string; from?: string; to?: string };
 
 /** 반영 비중: 확인된 포인트 1, 자유 기록의 확인 안 된 제안 0.5, "분석하지 않기" 기록은 0 */
 const CONFIRMED = 1;
@@ -33,14 +37,65 @@ export type Taste = {
   emotions: { emotion: string; score: number; count: number; recordIds: string[] }[];
 };
 
-function inPeriod(date: string, period: Period, now = new Date()) {
-  if (period === "all") return true;
-  const d = new Date(`${date}T00:00:00`);
-  if (period === "year") return d.getFullYear() === now.getFullYear();
-  if (period === "month") return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-  const from = new Date(now);
-  from.setMonth(from.getMonth() - 3);
-  return d >= from;
+const pad = (n: number) => String(n).padStart(2, "0");
+/** 한국 시간 기준 오늘 (YYYY-MM-DD) */
+export function todayKst(now = Date.now()) {
+  return new Date(now + 9 * 3600000).toISOString().slice(0, 10);
+}
+function lastDay(y: number, m: number) {
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+/** 기간의 시작일·종료일 (감상일 기준, 한국 시간). 전체는 둘 다 없음 */
+export function periodRange(f: Pick<TasteFilter, "period" | "from" | "to">, now = Date.now()): { from?: string; to?: string } {
+  const today = todayKst(now);
+  const [y, m] = today.split("-").map(Number);
+  switch (f.period) {
+    case "month":
+      return { from: `${y}-${pad(m)}-01`, to: `${y}-${pad(m)}-${pad(lastDay(y, m))}` };
+    case "lastMonth": {
+      const ly = m === 1 ? y - 1 : y;
+      const lm = m === 1 ? 12 : m - 1;
+      return { from: `${ly}-${pad(lm)}-01`, to: `${ly}-${pad(lm)}-${pad(lastDay(ly, lm))}` };
+    }
+    case "3m": {
+      const d = new Date(`${today}T00:00:00Z`);
+      d.setUTCMonth(d.getUTCMonth() - 3);
+      return { from: d.toISOString().slice(0, 10), to: today };
+    }
+    case "year":
+      return { from: `${y}-01-01`, to: `${y}-12-31` };
+    case "custom": {
+      const [a, b] = [f.from, f.to].sort();
+      return { from: a || undefined, to: b || undefined };
+    }
+    default:
+      return {};
+  }
+}
+
+/** 저장 키에 쓰는 기간 이름 (예: month:2026-12, year:2026, range:2026-09-01~2026-11-30, all) */
+export function periodKeyOf(f: TasteFilter, now = Date.now()) {
+  const r = periodRange(f, now);
+  if (f.period === "all" || (!r.from && !r.to)) return "all";
+  if (f.period === "month" || f.period === "lastMonth") return `month:${r.from!.slice(0, 7)}`;
+  if (f.period === "year") return `year:${r.from!.slice(0, 4)}`;
+  return `range:${r.from ?? ""}~${r.to ?? ""}`;
+}
+
+/** 기간 이름을 화면에 (예: 2026년 12월) */
+export function periodLabel(f: TasteFilter, now = Date.now()) {
+  const r = periodRange(f, now);
+  if (!r.from && !r.to) return "전체 기간";
+  if (f.period === "month" || f.period === "lastMonth") return `${Number(r.from!.slice(0, 4))}년 ${Number(r.from!.slice(5, 7))}월`;
+  if (f.period === "year") return `${r.from!.slice(0, 4)}년`;
+  const dot = (d?: string) => (d ? d.replaceAll("-", ".") : "");
+  return `${dot(r.from)} ~ ${dot(r.to)}`;
+}
+
+function inPeriod(date: string, f: TasteFilter) {
+  const r = periodRange(f);
+  return (!r.from || date >= r.from) && (!r.to || date <= r.to);
 }
 
 /** 취향 지도에 쓰는 기록: 작성 완료, "분석하지 않기" 아님, 필터에 맞음 */
@@ -50,7 +105,7 @@ export function tasteRecords(all: RewindRecord[], f: TasteFilter) {
       r.status === "done" &&
       !r.noAnalysis &&
       r.title.trim() &&
-      inPeriod(r.experiencedAt, f.period) &&
+      inPeriod(r.experiencedAt, f) &&
       (!f.contentType || (r.contentType ?? "기타") === f.contentType),
   );
 }
@@ -104,7 +159,7 @@ export function computeTaste(all: RewindRecord[], f: TasteFilter): Taste {
 }
 
 export function filterKey(f: TasteFilter) {
-  return `${f.period}|${f.contentType || "전체"}`;
+  return `${f.period === "custom" ? periodKeyOf(f) : f.period}|${f.contentType || "전체"}`;
 }
 
 export function tasteBasis(t: Taste) {

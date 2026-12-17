@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { passcodeOk } from "@/lib/passcode.server";
 
 // AI를 부르는 서버 라우트 (Claude API 비용이 드는 곳)
-const AI_ROUTES = /^\/api\/(interview|card|free|taste|ideas|links|surprise|worldview)\//;
+const AI_ROUTES = /^\/api\/(interview|card|free|taste|ideas|links|surprise|worldview|period|recommend|wrapped)(\/|$)/;
 const MAX_BODY = 200_000; // 요청 크기 제한 (글자 수 기준, 이미지는 보내지 않아요)
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = { ai: 60, other: 120 }; // 같은 주소(IP)에서 10분에 이만큼까지

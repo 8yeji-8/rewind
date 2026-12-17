@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, HelpCircle, Save } from "lucide-react";
 import { Button, Card, DirectionSelector, PageHeader } from "@/components/ui";
@@ -38,6 +38,14 @@ function QuickRecordEditor() {
   const [feelingOnly, setFeelingOnly] = useState(false);
   const oneLinerRef = useRef<HTMLTextAreaElement>(null);
   const emotionRef = useRef<HTMLDivElement>(null);
+  // 추천의 "이미 봤어요": 제목·종류·제작자를 채운 채로 시작 (3차 B)
+  const prefilled = useRef(false);
+  useEffect(() => {
+    const title = params.get("title");
+    if (id || !record || !title || prefilled.current) return;
+    prefilled.current = true;
+    patch({ title: title.slice(0, 120), contentType: params.get("type") || undefined, creator: params.get("creator") || undefined });
+  }, [id, record, params, patch]);
 
   if (notFound) {
     return <Card>기록을 찾지 못했어요. 이미 지워졌을 수 있어요.</Card>;

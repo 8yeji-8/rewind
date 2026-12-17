@@ -3,7 +3,7 @@
 import { db } from "./db";
 import { ensureChips } from "./chips";
 import type {
-  AnalysisCard, ChipConfig, CustomChip, Folder, Idea, InterviewTurn, MonthlyWrapped, RecordLink, RewindRecord, SurpriseInsight, TasteSentenceCache, WorldView,
+  AnalysisCard, ChipConfig, CustomChip, PeriodKeyword, Recommendation, SharedLinkLog, YearlyWrapped, Folder, Idea, InterviewTurn, MonthlyWrapped, RecordLink, RewindRecord, SurpriseInsight, TasteSentenceCache, WorldView,
 } from "./types";
 
 type Backup = {
@@ -23,6 +23,10 @@ type Backup = {
   worldViews?: WorldView[];
   monthlyWrapped?: MonthlyWrapped[];
   chipConfigs?: ChipConfig[];
+  periodKeywords?: PeriodKeyword[];
+  recommendations?: Recommendation[];
+  sharedLinks?: SharedLinkLog[];
+  yearlyWrapped?: YearlyWrapped[];
   images: { id: string; dataUrl: string; createdAt: string }[];
 };
 
@@ -57,6 +61,10 @@ export async function exportAll() {
     worldViews: await db.worldViews.toArray(),
     monthlyWrapped: await db.monthlyWrapped.toArray(),
     chipConfigs: await db.chipConfigs.toArray(),
+    periodKeywords: await db.periodKeywords.toArray(),
+    recommendations: await db.recommendations.toArray(),
+    sharedLinks: await db.sharedLinks.toArray(),
+    yearlyWrapped: await db.yearlyWrapped.toArray(),
     images: await Promise.all(images.map(async (i) => ({ id: i.id, createdAt: i.createdAt, dataUrl: await blobToDataUrl(i.blob) }))),
   };
   const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
@@ -95,7 +103,7 @@ export async function importAll(data: Backup, mode: ImportMode) {
   const images = await Promise.all((data.images ?? []).map(async (i) => ({ id: i.id, createdAt: i.createdAt, blob: await dataUrlToBlob(i.dataUrl) })));
   const tables = [
     db.records, db.interviewTurns, db.cards, db.folders, db.customChips, db.tasteSentences, db.images,
-    db.ideas, db.recordLinks, db.surpriseInsights, db.worldViews, db.monthlyWrapped, db.chipConfigs,
+    db.ideas, db.recordLinks, db.surpriseInsights, db.worldViews, db.monthlyWrapped, db.chipConfigs, db.periodKeywords, db.recommendations, db.sharedLinks, db.yearlyWrapped,
   ];
   let skippedRecords = 0;
   await db.transaction("rw", tables, async () => {
@@ -129,6 +137,10 @@ export async function importAll(data: Backup, mode: ImportMode) {
     await put(db.worldViews, data.worldViews, (w) => w.recordId, (w) => w.recordId);
     await put(db.monthlyWrapped, data.monthlyWrapped, (m) => m.monthKey);
     await put(db.chipConfigs, data.chipConfigs, (c) => c.id);
+    await put(db.periodKeywords, data.periodKeywords, (k) => k.id);
+    await put(db.recommendations, data.recommendations, (r) => r.id);
+    await put(db.sharedLinks, data.sharedLinks, (l) => l.id);
+    await put(db.yearlyWrapped, data.yearlyWrapped, (w) => w.year);
   });
   // 예전 파일의 직접 만든 칩(customChips)은 칩 목록으로 옮기고, 비어 있으면 기본 칩을 채워요
   await ensureChips();

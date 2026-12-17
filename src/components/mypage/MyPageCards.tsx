@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Link2 } from "lucide-react";
+import { Copy, Download, ExternalLink, Link2, Trash2 } from "lucide-react";
+import { useLiveQuery } from "dexie-react-hooks";
 import { Button, Card, Dialog, DirectionSelector } from "@/components/ui";
 import { inputClass } from "@/components/record/Field";
 import { exportAll } from "@/lib/backup";
 import { ensureChips } from "@/lib/chips";
-import { wipeAll } from "@/lib/db";
+import { db, wipeAll } from "@/lib/db";
 import { resetSettings, updateSettings, useSettings } from "@/lib/prefs";
 import type { PointDirection } from "@/lib/constants";
 
@@ -77,6 +78,50 @@ export function PrivacyCard() {
   );
 }
 
+/** 공유 링크 목록 (3차 C에서 만든 링크) */
+function SharedLinkList() {
+  const links = useLiveQuery(() => db.sharedLinks.orderBy("createdAt").reverse().toArray(), []);
+  const [copied, setCopied] = useState<string | null>(null);
+  if (!links) return null;
+  if (!links.length) return <p className="mt-2 text-sm font-semibold text-ink-soft">아직 만든 공유 링크가 없어요. 취향 지도나 분석 카드에서 공유할 수 있어요.</p>;
+  return (
+    <ul className="mt-3 flex flex-col gap-2">
+      {links.map((l) => (
+        <li key={l.id} className="flex items-center gap-3 rounded-[14px] bg-sheet px-3.5 py-2.5">
+          <div className="mr-auto min-w-0">
+            <p className="truncate text-sm font-bold">{l.title}</p>
+            <p className="truncate text-xs text-ink-soft">
+              {new Date(l.createdAt).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })} · {l.includedItems.join(", ") || "기본 정보만"}
+            </p>
+          </div>
+          <a href={l.url} target="_blank" rel="noreferrer" aria-label="링크 열어 보기" title="열어 보기" className="rounded-full p-1.5 text-ink-soft hover:bg-ink/5 hover:text-ink">
+            <ExternalLink size={15} aria-hidden />
+          </a>
+          <button
+            type="button"
+            aria-label="링크 복사"
+            title={copied === l.id ? "복사했어요" : "복사"}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(l.url);
+                setCopied(l.id);
+              } catch {
+                /* 열어 보기로 주소를 확인할 수 있어요 */
+              }
+            }}
+            className="rounded-full p-1.5 text-ink-soft hover:bg-ink/5 hover:text-ink"
+          >
+            <Copy size={15} aria-hidden />
+          </button>
+          <button type="button" aria-label="목록에서 지우기" title="목록에서 지우기" onClick={() => db.sharedLinks.delete(l.id)} className="rounded-full p-1.5 text-ink-soft hover:bg-ink/5 hover:text-terracotta">
+            <Trash2 size={15} aria-hidden />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** M4: 다시 묻기, 공유 링크 목록, 모든 기록 지우기 */
 export function OtherCard() {
   const s = useSettings();
@@ -100,8 +145,8 @@ export function OtherCard() {
           <p className="flex items-center gap-1.5 text-[15px] font-bold">
             <Link2 size={15} aria-hidden /> 공유 링크 목록
           </p>
-          <p className="mt-0.5 text-sm text-ink-soft">공유 기능이 생기면 내가 만든 공유 링크가 여기에 쌓여요. 링크 안에 내용이 담겨 있어서, 목록에서 지워도 이미 보낸 링크는 계속 열려요.</p>
-          <p className="mt-2 text-sm font-semibold text-ink-soft">아직 만든 공유 링크가 없어요.</p>
+          <p className="mt-0.5 text-sm text-ink-soft">내가 만든 공유 링크예요. 링크 안에 내용이 담겨 있어서, 목록에서 지워도 이미 보낸 링크는 계속 열려요.</p>
+          <SharedLinkList />
         </div>
         <Row title="모든 기록 지우기" desc="기록, 폴더, 분석 카드, 아이디어 서랍까지 이 브라우저의 Re:wind 데이터를 모두 지워요. 되돌릴 수 없어요.">
           <Button variant="secondary" size="sm" className="!border-terracotta !text-terracotta" onClick={() => setOpen(true)}>

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Check, FileSearch, Pencil, Plus, RefreshCw, Sprout, X } from "lucide-react";
+import { Check, FileSearch, Pencil, Plus, RefreshCw, Share2, Sprout, X } from "lucide-react";
 import { Button, Chip, MaskingTape } from "@/components/ui";
 import { inputClass, textareaClass } from "@/components/record/Field";
 import { CARD_KEYS, describeSource, type CardKey } from "@/lib/card";
 import { noteColorOfPoint } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { DrawerButton } from "@/components/ideas/DrawerButton";
+import { ShareDialog } from "@/components/share/ShareDialog";
 import type { AnalysisCard, CardField, InterviewTurn, RewindRecord } from "@/lib/types";
 
 type Props = {
@@ -82,6 +83,7 @@ function FieldLine({ field, record, turns, onHighlight, big }: { field: CardFiel
 /** 분석 카드 (지시서 6.7). 내용이 있는 항목만 보여 줌 */
 export function AnalysisCardView({ record, turns, card, aiReady, working, onRegenerate, onHighlight }: Props) {
   const [editing, setEditing] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const visible = card.fields.filter((f) => f.value.trim());
   const byKey = (k: CardKey) => visible.filter((f) => f.key === k);
   const liked = record.points.filter((p) => p.type === "liked" && p.confirmed);
@@ -115,6 +117,9 @@ export function AnalysisCardView({ record, turns, card, aiReady, working, onRege
             {card.generatedBy === "basic" ? "AI 없이 내 답을 그대로 모았어요" : "AI가 내 답을 바탕으로 정리했어요"}
           </span>
         </h2>
+        <Button variant="ghost" size="sm" onClick={() => setSharing(true)} icon={<Share2 size={14} aria-hidden />}>
+          공유
+        </Button>
         <Button variant="ghost" size="sm" onClick={() => setEditing(true)} icon={<Pencil size={14} aria-hidden />}>
           고치기
         </Button>
@@ -181,6 +186,7 @@ export function AnalysisCardView({ record, turns, card, aiReady, working, onRege
       </dl>
 
       {card.thoughtSeed && <ThoughtSeed card={card} record={record} />}
+      {sharing && <ShareDialog open onClose={() => setSharing(false)} target={{ kind: "card", record, card }} />}
     </section>
   );
 }

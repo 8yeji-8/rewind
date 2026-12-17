@@ -11,10 +11,12 @@ type Props = {
   children: ReactNode;
   /** 아래 버튼 영역 */
   footer?: ReactNode;
+  /** wide: 미리보기가 있는 큰 창 (공유 등) */
+  size?: "md" | "wide";
 };
 
 /** 화면 가운데 뜨는 작은 창 (확인 창, 폴더 이름 입력 등) */
-export function Dialog({ open, onClose, title, children, footer }: Props) {
+export function Dialog({ open, onClose, title, children, footer, size = "md" }: Props) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -31,7 +33,7 @@ export function Dialog({ open, onClose, title, children, footer }: Props) {
         aria-modal="true"
         aria-label={title}
         onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-[28px] bg-sheet p-7 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)]"
+        className={`w-full rounded-[28px] bg-sheet p-7 ${size === "wide" ? "max-h-[92vh] max-w-[1080px] overflow-y-auto" : "max-w-md"} shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)]`}
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>

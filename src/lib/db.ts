@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
 import { getSettings } from "./prefs";
 import type {
-  AnalysisCard, ChipConfig, CustomChip, Folder, Idea, ImageBlob, InterviewTurn, MonthlyWrapped, RecordLink,
+  AnalysisCard, ChipConfig, CustomChip, PeriodKeyword, Recommendation, SharedLinkLog, YearlyWrapped, Folder, Idea, ImageBlob, InterviewTurn, MonthlyWrapped, RecordLink,
   RewindRecord, SurpriseInsight, TasteSentenceCache, WorldView,
 } from "./types";
 
@@ -22,6 +22,10 @@ export const db = new Dexie("rewind") as Dexie & {
   monthlyWrapped: EntityTable<MonthlyWrapped, "monthKey">;
   // 3차
   chipConfigs: EntityTable<ChipConfig, "id">;
+  periodKeywords: EntityTable<PeriodKeyword, "id">;
+  recommendations: EntityTable<Recommendation, "id">;
+  sharedLinks: EntityTable<SharedLinkLog, "id">;
+  yearlyWrapped: EntityTable<YearlyWrapped, "year">;
 };
 
 db.version(1).stores({
@@ -52,6 +56,18 @@ db.version(2).stores({
  */
 db.version(3).stores({
   chipConfigs: "id, kind",
+});
+
+/** 3차 4·5단계: 기간 키워드, AI 추천 */
+db.version(4).stores({
+  periodKeywords: "id, periodKey",
+  recommendations: "id, batchId, createdAt, feedback",
+});
+
+/** 3차 6·7단계: 공유 링크 목록, 올해의 Re:wind */
+db.version(5).stores({
+  sharedLinks: "id, createdAt",
+  yearlyWrapped: "year",
 });
 
 export function newId() {
@@ -167,7 +183,7 @@ export async function setRecordInFolder(recordId: string, folderId: string, inFo
 export async function wipeAll(withChips: boolean) {
   const tables = [
     db.records, db.images, db.interviewTurns, db.cards, db.folders, db.tasteSentences,
-    db.ideas, db.recordLinks, db.surpriseInsights, db.worldViews, db.monthlyWrapped,
+    db.ideas, db.recordLinks, db.surpriseInsights, db.worldViews, db.monthlyWrapped, db.periodKeywords, db.recommendations, db.sharedLinks, db.yearlyWrapped,
     ...(withChips ? [db.chipConfigs, db.customChips] : []),
   ];
   await db.transaction("rw", tables, async () => {

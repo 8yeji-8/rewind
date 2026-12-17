@@ -12,6 +12,8 @@ export interface UserSettings {
   followUpPromptEnabled: boolean;
   /** 잠깐 숨긴 안내: key → 언제까지 (ISO) */
   hiddenNotices: { key: string; until: string }[];
+  /** 공유 페이지에 보일 닉네임 */
+  nickname?: string;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
