@@ -237,7 +237,26 @@ function daysAgo(n: number) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+/**
+ * 샘플 기록 불러오기: 개발자가 직접 남긴 실제 기록(public/sample-records.json)을 불러와요.
+ * 파일을 받지 못하면 예전처럼 가상의 작품으로 만든 샘플을 넣어요.
+ */
 export async function loadSamples() {
+  await removeSamples();
+  try {
+    const res = await fetch("/sample-records.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(String(res.status));
+    const { importAll } = await import("./backup");
+    const data = await res.json();
+    for (const r of data.records ?? []) r.isSample = true;
+    await importAll(data, "overwrite");
+    return (data.records ?? []).length as number;
+  } catch {
+    return loadFictionalSamples();
+  }
+}
+
+async function loadFictionalSamples() {
   await removeSamples();
   const now = Date.now();
   const records: RewindRecord[] = SAMPLES.map(({ daysAgo: n, ...s }, i) => {
