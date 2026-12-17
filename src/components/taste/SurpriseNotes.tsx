@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Clock, Heart } from "lucide-react";
+import { ChevronDown, Clock, Heart } from "lucide-react";
 import { RecordCover } from "@/components/archive/RecordCover";
 import { DrawerButton } from "@/components/ideas/DrawerButton";
 import { SidePanel } from "@/components/ideas/SidePanel";
@@ -132,6 +132,8 @@ function SurprisePanel({ insight, record, byId, onClose }: { insight: SurpriseIn
 export function SurpriseNotes({ all }: { all: RewindRecord[] }) {
   const insights = useLiveQuery(() => db.surpriseInsights.toArray(), []);
   const [openId, setOpenId] = useState<string | null>(null);
+  // 처음에는 접어 두고, 누르면 쪽지를 펼쳐요
+  const [expanded, setExpanded] = useState(false);
   const analyzed = all.filter(isAnalyzable);
   // 기록이 추가·수정될 때만 다시 계산
   const basis = useMemo(() => hashText(JSON.stringify(analyzed.map((r) => [r.id, r.updatedAt]))), [analyzed]);
@@ -155,7 +157,19 @@ export function SurpriseNotes({ all }: { all: RewindRecord[] }) {
   return (
     <>
       {active.length > 0 && (
-        <div className="relative z-10 -mb-12 flex flex-wrap gap-5 px-6" aria-label="의외의 취향">
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-lilac pl-2 pr-4 text-sm font-extrabold"
+        >
+          <Label />
+          {expanded ? "접기" : `${active.length}개 · 펼쳐 보기`}
+          <ChevronDown size={16} aria-hidden className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
+        </button>
+      )}
+      {active.length > 0 && expanded && (
+        <div className="relative z-10 mt-4 flex flex-wrap gap-5 px-6" aria-label="의외의 취향">
           {active.map((i, k) => {
             const r = byId.get(i.recordId)!;
             return (
